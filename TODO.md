@@ -1,5 +1,18 @@
 # TODO
 
+## Long-term direction: one extension for all Ekornes brands
+
+> **Note for Claude:** this is background for every task in this file, not a task in itself. Keep it in mind when making design decisions.
+
+This extension started as a Stressless locale switcher, but it should eventually become a toolkit for **Ekornes** covering all its brands: **IMG, Stressless, Ekornes, Interior Solutions, Svane**, and others to come.
+
+What that means for new work:
+- Don't hard-code anything to one brand. Keep per-brand details (domains, AEM content paths, live domains, locale lists) in one place, as data, so adding a brand means adding an entry rather than new code.
+- Features such as locale switching and AEM preview → live page should work the same way across brands.
+- The extension's name, description and UI text will eventually need to move from "Stressless" to something Ekornes-wide.
+
+---
+
 ## Publish automatically to the Microsoft Edge Add-ons store
 
 **Status:** workflow and guide written. Still to do (by me): steps 1–5 of `docs/PUBLISHING.md` (Partner Center account, first manual submission, hidden listing, API credentials, GitHub secrets), then a first test release with a version tag. Remove this section once a tagged release has gone through.
@@ -76,7 +89,7 @@ Take the current tab's URL, convert the AEM author path into the live site URL, 
 
 ### Nice to have (later, not now)
 
-- Same feature for Stressless pages (`/content/stressless/...`) with its own live domain.
+- Same feature for Stressless pages (`/content/stressless/...`) with its own live domain, and then the other Ekornes brands (see "Long-term direction" above). Build the IMG version so brands are data, not code.
 - The reverse: from a live page, jump back to the AEM author page.
 
 ### Before building
