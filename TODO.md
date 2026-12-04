@@ -39,6 +39,66 @@ Start a new session and say: "Do the Edge Add-ons publishing task in TODO.md." R
 
 ---
 
+## AEM preview → live page
+
+**Status:** not started. Parked for later. A bookmarklet (below) does the job for now.
+
+When I'm on a page in the AEM author environment, one action should take me to the same page on the live site, for the right market.
+
+### What it does
+
+Take the current tab's URL, convert the AEM author path into the live site URL, and load it (same tab for now, but happy to discuss a new-tab option).
+
+### Example
+
+- Author: `https://author-p221173-e2331669.adobeaemcloud.com/content/imgcomfort/en-gb/img-home/services/find-a-store.html`
+- Live: `https://www-test.imgcomfort.com/en-gb/img-home/services/find-a-store`
+
+### Conversion rules
+
+1. Only run on the AEM author host (`author-p221173-e2331669.adobeaemcloud.com`) for paths under `/content/imgcomfort/`.
+2. Strip a leading `/editor.html` if present (the page might be open in the AEM page editor).
+3. Strip the `.html` extension, and drop any query string or hash (e.g. `?wcmmode=disabled`).
+4. The first part of the path after `/content/imgcomfort/` is the market. Map it to a live locale:
+   - Allowed live locales: `global, en-us, en-gb, de-de, en-nz, en-ca, fr-ca, en-au, en-se, en-no, en-dk, ja-jp, th-th`
+   - I haven't confirmed exactly how AEM writes the market in author paths, so handle these possibilities:
+     - single segment: `/en-gb/` or `/en_gb/` → `en-gb`
+     - two segments, either order: `/gb/en/` or `/en/gb/` → `en-gb` (check against the allowed list)
+     - `/global/` → `global`
+5. Live URL = live domain + `/` + locale + `/` + the rest of the path.
+6. The live domain is currently `https://www-test.imgcomfort.com`, but this will change to production, so keep it as a single setting/constant that's easy to update.
+
+### Edge cases
+
+- `/content/imgcomfort/language-masters/...` → these aren't published, so don't redirect. Show a short message: "Language master pages aren't on the live site. Open the market version of the page instead."
+- Market not recognised → don't redirect; show "Couldn't work out the market from this page's address."
+- Not an AEM IMG page at all → don't do anything (or disable the action on non-AEM pages if that fits the extension better).
+
+### Nice to have (later, not now)
+
+- Same feature for Stressless pages (`/content/stressless/...`) with its own live domain.
+- The reverse: from a live page, jump back to the AEM author page.
+
+### Before building
+
+- Look at how the extension is currently structured and suggest where this fits best (toolbar button, context menu, keyboard shortcut, etc.) before writing code.
+- Keep the URL conversion in its own small pure function so it's easy to test (add Jest tests alongside the existing ones in `popup.test.js`) and extend.
+- The extension will need host permission for the AEM author host.
+
+### Reference: working bookmarklet
+
+This already works as a standalone bookmarklet, so use it as the reference logic:
+
+```javascript
+javascript:(()=>{const LIVE='https://www-test.imgcomfort.com';const OK=['global','en-us','en-gb','de-de','en-nz','en-ca','fr-ca','en-au','en-se','en-no','en-dk','ja-jp','th-th'];const p=location.pathname.replace(/^\/editor\.html/,'').replace(/\.html$/,'');const m=p.match(/^\/content\/imgcomfort\/(.+)$/);if(!m){alert('This isn\'t an IMG page in AEM.');return;}const s=m[1].split('/');if(s[0]==='language-masters'){alert('Language master pages aren\'t on the live site. Open the market version of the page instead (e.g. UK or US).');return;}let loc,rest;const one=s[0].toLowerCase().replace('_','-');if(OK.includes(one)){loc=one;rest=s.slice(1);}else{const a=(s[1]+'-'+s[0]).toLowerCase(),b=(s[0]+'-'+s[1]).toLowerCase();loc=OK.includes(a)?a:OK.includes(b)?b:null;rest=s.slice(2);}if(!loc){alert('Couldn\'t work out the market from this page\'s address.');return;}location.href=LIVE+'/'+loc+'/'+rest.join('/');})();
+```
+
+### How to pick this up
+
+Start a new session and say: "Do the AEM preview → live page task in TODO.md." Remove this section from the file when it's done.
+
+---
+
 ## Reference: Safari extension prompt (for my own use — not a task)
 
 > **Note for Claude:** this section is a saved prompt for me to copy and use elsewhere later. Do not work on it or act on it.
