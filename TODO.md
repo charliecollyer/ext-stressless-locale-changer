@@ -13,48 +13,9 @@ What that means for new work:
 
 ---
 
-## Publish automatically to the Microsoft Edge Add-ons store
-
-**Status:** workflow and guide written. Still to do (by me): steps 1–5 of `docs/PUBLISHING.md` (Partner Center account, first manual submission, hidden listing, API credentials, GitHub secrets), then a first test release with a version tag. Remove this section once a tagged release has gone through.
-
-Set up automatic publishing of this extension to the Microsoft Edge Add-ons store using a GitHub Action.
-
-### Context
-
-- I use Microsoft Edge, not Chrome. The extension lives in `stressless-switcher/` (Manifest V3, plain JS, no build step).
-- I want to publish it as a **hidden** listing on the Edge Add-ons store, which is free.
-- I want to avoid anything that costs money.
-
-### What I want
-
-1. **A GitHub Actions workflow** in `.github/workflows/` that:
-   - [x] runs when I push a version tag (e.g. `v1.2.0`)
-   - [x] runs `npm test` first and stops if the tests fail
-   - [x] checks that the tag matches the `"version"` in `stressless-switcher/manifest.json`
-   - [x] zips the contents of `stressless-switcher/` (with `manifest.json` at the root of the zip)
-   - [x] uploads the zip with the Microsoft Edge Add-ons publishing API and submits it for review
-   - [x] reads all credentials from GitHub repository secrets, never hard-coded
-
-2. **Check the API docs first.** Before writing the workflow, check the current Microsoft Edge Add-ons publishing API docs so the endpoints and auth method are up to date. Tell me if anything has changed from what you expected.
-
-3. **A short step-by-step guide** for someone non-technical, in a new file `docs/PUBLISHING.md`, covering:
-   - [x] registering a free developer account in Microsoft Partner Center
-   - [x] doing the first submission by hand, if the API can only update an existing listing
-   - [x] setting the listing to hidden
-   - [x] getting the API credentials and adding them as GitHub secrets (with the exact secret names the workflow uses)
-   - [x] how to release an update: bump the version in `manifest.json`, commit, tag, push
-
-4. **README link.** Add a link to the new guide in `README.md`.
-
-### How to pick this up
-
-Start a new session and say: "Do the Edge Add-ons publishing task in TODO.md." Remove this section from the file (or tick everything off) when it's done.
-
----
-
 ## Jump between AEM and the live site (IMG first)
 
-**Status:** built for IMG (Dec 2026): `sites.js`, popup buttons and the Alt+Shift+J shortcut. Still open: homepage path check, production domains, rename. This replaces the earlier "AEM preview → live page" plan: it now works in both directions and supports the Universal Editor.
+**Status:** built for IMG and tested by Charlie (Dec 2026). Stressless and other brands follow when their AEM sites start (Stressless: later in 2027).
 
 Jump between an IMG page in AEM and the same page on the live site, in both directions.
 
