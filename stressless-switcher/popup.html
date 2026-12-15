@@ -211,6 +211,11 @@
     .remove:hover { background: #fee2e2; color: #b91c1c; }
     .kbd { font-family: var(--mono); font-size: 11px; background: var(--subtle); border: 1px solid var(--line-strong); border-radius: 4px; padding: 0 5px; color: var(--text); }
     .settings a { color: var(--blue-text); }
+    .reload-btn {
+      margin-top: 8px; min-height: 34px; padding: 0 14px; border-radius: 8px;
+      border: 1px solid var(--line-strong); background: var(--bg); font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .reload-btn:hover { background: var(--subtle); }
 
     /* ── Footer ── */
     footer {
@@ -294,6 +299,11 @@
     In the list: type to search, <span class="kbd">1–9</span> to pick, <span class="kbd">↑ ↓</span> and <span class="kbd">Enter</span>, <span class="kbd">Esc</span> to close.<br>
     <a href="#" id="shortcuts-link">Change shortcuts</a>
   </p>
+  <div id="reload-section" hidden>
+    <h3>Updating</h3>
+    <p>After pulling new code, reload the extension to pick up shortcut, icon or manifest changes.</p>
+    <button class="reload-btn" id="reload-btn">Reload extension</button>
+  </div>
 </div>
 
 <footer id="footer">

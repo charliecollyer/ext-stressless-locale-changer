@@ -27,7 +27,7 @@ This is a Manifest V3 Chrome extension.
 - Pure helpers, exported and tested: `buildPlaces(ctx, url)` (the four "Open this page on" buttons: Live, Test site, Preview, Editor, each `current`/`ready`/`off` with a url or a reason), `brandAvailable` (brands with a site, or the brand of the current page, are pickable; the rest show "Coming soon"), `plainGroup`, `pagePath`.
 - State: `tabUrl`, `ctx`, `brand`, `markets` (ctx.markets on the brand's own page, else `brand.locales`), `favs`.
 - `renderPage()` — page card (market, env pill, path), places, language-master link, live-copy picker on a master, or an empty state when not on the shown brand. `renderMarkets()` — search, favourite chips (1–9) and the grouped market list; picking a market keeps you in the same place (test site, editor, preview) via `Sites.switchMarket`, or opens the brand's home in a new tab when not on its page.
-- Brand menu (header), settings view (favourites drag-to-reorder, shortcuts).
+- Brand menu (header), settings view (favourites drag-to-reorder, shortcuts, and a "Reload extension" button shown only for unpacked installs, i.e. no `update_url` in the manifest).
 - Keyboard handler `onKey` — Tab/Shift+Tab while searching and Arrow keys move the highlight, Enter picks, 1–9 picks the Nth search result or Nth favourite, Escape closes the menu/settings/popup.
 - Favourites are one array of codes in `chrome.storage.local` shared across brands; each brand shows only its own. Always async.
 

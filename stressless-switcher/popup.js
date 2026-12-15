@@ -443,6 +443,11 @@ function init() {
       chrome.tabs.create({ url: edge ? 'edge://extensions/shortcuts' : 'chrome://extensions/shortcuts' });
       window.close();
     });
+    // Reload button for unpacked installs (store installs have an update_url and update themselves).
+    if (chrome.runtime && chrome.runtime.reload && !chrome.runtime.getManifest().update_url) {
+      $('reload-section').hidden = false;
+      $('reload-btn').addEventListener('click', () => chrome.runtime.reload());
+    }
     document.addEventListener('keydown', onKey);
   });
 }
