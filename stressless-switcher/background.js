@@ -1,4 +1,7 @@
+importScripts('sites.js');
+
 chrome.commands.onCommand.addListener(async (command) => {
+  if (command === "jump-aem-live") { await jumpAemLive(); return; }
   if (command !== "open-switcher-global") return;
   try {
     await chrome.action.openPopup();
@@ -20,3 +23,24 @@ chrome.commands.onCommand.addListener(async (command) => {
     });
   }
 });
+
+// Keyboard shortcut: AEM page → site, or site → AEM Universal Editor, like the old bookmarklet.
+// If it can't, show "!" on the toolbar icon with the reason as its tooltip for a few seconds.
+async function jumpAemLive() {
+  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  const ctx = Sites.getPageContext(tab?.url || "");
+  const action = ctx && ctx.actions.find(a => a.id === "open-live" || a.id === "open-aem");
+  if (action && action.url) {
+    if (action.newTab) await chrome.tabs.create({ url: action.url, index: tab.index + 1 });
+    else await chrome.tabs.update(tab.id, { url: action.url });
+    return;
+  }
+  const reason = action?.error || "This isn't a page the switcher knows about in AEM or on a brand site.";
+  await chrome.action.setBadgeBackgroundColor({ color: "#e06c75", tabId: tab?.id });
+  await chrome.action.setBadgeText({ text: "!", tabId: tab?.id });
+  await chrome.action.setTitle({ title: reason, tabId: tab?.id });
+  setTimeout(() => {
+    chrome.action.setBadgeText({ text: "", tabId: tab?.id });
+    chrome.action.setTitle({ title: "", tabId: tab?.id });
+  }, 5000);
+}

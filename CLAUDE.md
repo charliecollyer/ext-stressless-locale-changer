@@ -18,21 +18,24 @@ Tests require `npm install` on first run (installs Jest). There is no build step
 
 ## Architecture
 
-This is a Manifest V3 Chrome extension. All UI logic lives in two files:
+This is a Manifest V3 Chrome extension.
+
+**`stressless-switcher/sites.js`** — brand data and all pure URL logic, no DOM or `chrome.*`. Exposed as `self.Sites` (popup via `<script>`, service worker via `importScripts`, Jest via `require`). `BRANDS` holds every Ekornes brand: public `sites` (env `live`/`test`, `onAem`), AEM `contentRoot`, `languageMasters` (master → live copy markets) and `locales`. Functions: `parseUrl`, `aemToLive`, `liveToAem`, `switchMarket` (site or AEM), `toLanguageMaster`, `toLiveCopy`, `toAemView` (editor ↔ preview), and `getPageContext(url)`, which returns everything the popup renders (brand, env, market, master, live copies, markets, actions with `url`/`newTab` or `error`). Adding a brand, domain or market is a data change here. Tested in `sites.test.js`.
 
 **`stressless-switcher/popup.js`** — the entire app. Loaded by `popup.html`. Key sections:
-- `LOCALES` array (top of file) — the single source of truth for all 32 locales. Each entry: `{ group, code, name }`. `LOCALE_MAP` is derived from it for O(1) lookup.
+- `LOCALES` / `LOCALE_MAP` / `LOCALE_RE` / `switchUrl` — the Stressless live-site list from `sites.js`, kept for the original tests. The popup itself uses `brand`, `brandLocales`, `brandMap` and `ctx` (the page context), set by the brand picker.
+- `renderPageActions()` — buttons from `ctx.actions` (open on site / in AEM, language master ↔ live copies); unavailable ones are disabled with the reason shown.
 - `renderSwitchTab(activeCode, favs, filter)` — re-renders the full locale list on every input event. Favourites section appears only when `filter` is empty. Search results section always runs (even unfiltered).
 - `makeLocaleItem(locale, activeCode, favs, shortcutNum, isSearchBadge)` — creates a single locale row DOM element. `shortcutNum` controls the badge (1–9 for favourites when search is empty, 1–9 for search results otherwise). All click/fav logic is attached here.
 - Keyboard handler (`keydown` on `document`) — Tab/Shift+Tab cycle results, Arrow keys navigate, Enter picks, 1–9 jumps to Nth search result while typing, or Nth favourite when search is empty, Escape closes.
 - Favourites are persisted via `chrome.storage.local` (array of locale codes). Always loaded async via `loadFavourites(cb)`.
 
-**`stressless-switcher/background.js`** — service worker. Handles the `open-switcher-global` command (system-wide shortcut). Falls back to opening `popup.html` as a standalone window when `chrome.action.openPopup()` is unavailable, passing `tabUrl`/`tabId`/`windowId` as query params. `popup.js` reads these params on init via `_paramTabUrl` etc. to target the correct tab.
+**`stressless-switcher/background.js`** — service worker. Handles `jump-aem-live` (Alt+Shift+J: AEM ↔ site, like the old bookmarklet; on failure shows a red "!" badge with the reason as tooltip) and the `open-switcher-global` command (system-wide shortcut). Falls back to opening `popup.html` as a standalone window when `chrome.action.openPopup()` is unavailable, passing `tabUrl`/`tabId`/`windowId` as query params. `popup.js` reads these params on init via `_paramTabUrl` etc. to target the correct tab.
 
 **`popup.test.js`** (repo root) — Jest tests for the pure functions exported from `popup.js`: `detectLocale`, `switchUrl`, `isStressless`, `LOCALES`, `LOCALE_MAP`. Mocks the `chrome` global before requiring the module.
 
 ## Key constraints
 
-- Adding a new locale requires only adding an entry to the `LOCALES` array in `popup.js`. `LOCALE_MAP` and `LOCALE_RE` are derived automatically. The regex (`LOCALE_RE`) matches locale codes as URL path segments on `stressless.com`.
+- Adding a locale, market or brand means editing `BRANDS` in `sites.js` only. Favourites are one list of codes shared across brands; each brand shows only its own.
 - The extension has no build tooling, bundler, or TypeScript. Plain JS only.
 - `chrome.storage.local` is always async — never assume favourites are available synchronously.

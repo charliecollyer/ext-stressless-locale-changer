@@ -3,7 +3,11 @@
   "name": "Stressless Locale Switcher",
   "version": "4.3",
   "description": "Quickly switch between Stressless country/language variants",
-  "permissions": ["activeTab", "storage", "windows"],
+  "permissions": [
+    "activeTab",
+    "storage",
+    "windows"
+  ],
   "action": {
     "default_popup": "popup.html",
     "default_icon": {
@@ -25,6 +29,12 @@
     "open-switcher-global": {
       "global": true,
       "description": "Open Stressless Locale Switcher (Global)"
+    },
+    "jump-aem-live": {
+      "suggested_key": {
+        "default": "Alt+Shift+J"
+      },
+      "description": "Jump between an AEM page and the same page on the site"
     }
   }
 }
