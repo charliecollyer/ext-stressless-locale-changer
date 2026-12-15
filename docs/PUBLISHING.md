@@ -32,7 +32,7 @@ The publishing API can only update an existing listing, so the first upload is m
 
 2. In Partner Center, go to **Microsoft Edge > Overview** and click **Create new extension**. Upload the zip.
 3. Fill in each section in the left menu until it shows **Complete**. Partner Center marks which fields are required. Notes:
-   - **Store listings:** the name and short description come from `manifest.json`. You'll also need a store logo. The current `icon.png` is 128×128, so you may need a larger version; Partner Center states the size it accepts.
+   - **Store listings:** the name and short description come from `manifest.json`. You'll also need a store logo. The current `icons/icon-128.png` is 128×128 (source: `icons/icon.svg`), so you may need a larger version; Partner Center states the size it accepts.
    - **Properties / privacy:** the extension only stores your favourites locally in the browser and doesn't collect or send personal data.
 
 ## 3. Set the listing to hidden
