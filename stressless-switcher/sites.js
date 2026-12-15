@@ -64,8 +64,9 @@
       id: 'img', name: 'IMG',
       sites: [{ env: 'test', origin: 'https://www-test.imgcomfort.com', onAem: true }],
       aem: { contentRoot: 'imgcomfort', languageMasters: {
-        'en-global': ['global', 'en-gb', 'en-nz', 'en-ca', 'en-au', 'en-se', 'en-no', 'en-dk'],
-        'en-US': ['en-us'], 'de': ['de-de'], 'fr': ['fr-ca'], 'ja': ['ja-jp'], 'th': ['th-th'],
+        // One English master for every English market (no separate US master).
+        'en-global': ['global', 'en-us', 'en-gb', 'en-nz', 'en-ca', 'en-au', 'en-se', 'en-no', 'en-dk'],
+        'de': ['de-de'], 'fr': ['fr-ca'], 'ja': ['ja-jp'], 'th': ['th-th'],
       } },
       locales: markets(['global', 'en-us', 'en-gb', 'en-au', 'en-ca', 'en-nz',
         'en-se', 'en-no', 'en-dk', 'de-de', 'fr-ca', 'ja-jp', 'th-th']),
@@ -75,8 +76,8 @@
       // Live site is still Sitecore (moves to AEM July 2027). The live site uses 'en' for the US.
       sites: [{ env: 'live', origin: 'https://www.stressless.com', hostPattern: /(^|\.)stressless\.com$/, onAem: false }],
       aem: { contentRoot: 'stressless', languageMasters: {
-        'en-global': ['global', 'en-gb', 'en-au', 'en-nz', 'en-ie', 'en-hk', 'en-sg', 'en-tt'],
-        'en-us': ['en-us', 'en-ca'], 'da': ['da-dk'], 'nl': ['nl-be', 'nl-nl'], 'fi': ['fi-fi'],
+        'en-global': ['global', 'en-us', 'en-ca', 'en-gb', 'en-au', 'en-nz', 'en-ie', 'en-hk', 'en-sg', 'en-tt'],
+        'da': ['da-dk'], 'nl': ['nl-be', 'nl-nl'], 'fi': ['fi-fi'],
         'fr': ['fr-fr', 'fr-be', 'fr-ca'], 'de': ['de-de', 'de-at', 'de-ch'], 'it': ['it-it'],
         'ja': ['ja-jp'], 'ko': ['ko-kr'], 'nb': ['nb-no'], 'pt': ['pt-br'], 'es': ['es-es', 'es-mx'],
         'sv': ['sv-se'], 'th': ['th-th'], 'tr': ['tr-tr'],

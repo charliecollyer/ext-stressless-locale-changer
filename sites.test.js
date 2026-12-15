@@ -113,9 +113,9 @@ describe('language masters', () => {
   test('live copy → its master', () => {
     expect(S.toLanguageMaster(PREVIEW)).toBe(MASTER_PREVIEW);
   });
-  test('en-us maps to the en-US master', () => {
+  test('en-us shares the one English master', () => {
     expect(S.toLanguageMaster(EDITOR.replace('/en-gb/', '/en-us/')))
-      .toBe(EDITOR.replace('/en-gb/', '/language-masters/en-US/'));
+      .toBe(EDITOR.replace('/en-gb/', '/language-masters/en-global/'));
   });
   test('master → one of its live copies', () => {
     expect(S.toLiveCopy(MASTER_PREVIEW, 'en-nz')).toBe(PREVIEW.replace('/en-gb/', '/en-nz/'));
@@ -149,6 +149,9 @@ describe('getPageContext', () => {
     expect(c.liveCopies).toContain('en-au');
     expect(c.actions[0].error).toBe(S.MSG.master);
     expect(c.actions.filter(a => a.id === 'open-live-copy').length).toBe(c.liveCopies.length);
+  });
+  test('Stressless live site switches markets like before', () => {
+    expect(S.switchMarket('https://www.stressless.com/en-gb/sofas', 'nb-no')).toBe('https://www.stressless.com/nb-no/sofas');
   });
   test('Stressless live site has a disabled AEM action', () => {
     const c = S.getPageContext('https://www.stressless.com/en-gb/');
