@@ -228,6 +228,9 @@ function renderPage() {
   }
   if (master) {
     const copies = ctx.actions.filter(a => a.id === 'open-live-copy' && a.url);
+    $('copies-text').textContent = copies.length
+      ? "This is a language master. Masters aren't on the live or test site, so open one of its market copies instead:"
+      : `This is a language master, but the switcher doesn't know which markets copy "${ctx.master}" yet.`;
     $('copy-list').replaceChildren(...copies.map(a => el('button', {
       class: 'copy-btn', title: `${a.market}`, onclick: () => openUrl(a.url, false),
     }, nameOf(a.market))));

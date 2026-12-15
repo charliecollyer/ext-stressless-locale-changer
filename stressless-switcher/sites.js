@@ -65,7 +65,7 @@
       sites: [{ env: 'test', origin: 'https://www-test.imgcomfort.com', onAem: true }],
       aem: { contentRoot: 'imgcomfort', languageMasters: {
         // One English master for every English market (no separate US master).
-        'en-global': ['global', 'en-us', 'en-gb', 'en-nz', 'en-ca', 'en-au', 'en-se', 'en-no', 'en-dk'],
+        'en': ['global', 'en-us', 'en-gb', 'en-nz', 'en-ca', 'en-au', 'en-se', 'en-no', 'en-dk'],
         'de': ['de-de'], 'fr': ['fr-ca'], 'ja': ['ja-jp'], 'th': ['th-th'],
       } },
       locales: markets(['global', 'en-us', 'en-gb', 'en-au', 'en-ca', 'en-nz',

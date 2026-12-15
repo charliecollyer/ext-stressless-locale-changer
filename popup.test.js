@@ -128,7 +128,7 @@ const AUTH = 'author-p221173-e2331669.adobeaemcloud.com';
 const IMG_TEST = 'https://www-test.imgcomfort.com/en-gb/img-home/services/find-a-store';
 const IMG_EDITOR = `https://${AUTH}/ui#/@ekornes/aem/universal-editor/canvas/${AUTH}/content/imgcomfort/en-gb/img-home/services/find-a-store.html`;
 const IMG_PREVIEW = `https://${AUTH}/content/imgcomfort/en-gb/img-home/services/find-a-store.html`;
-const IMG_MASTER = `https://${AUTH}/ui#/@ekornes/aem/universal-editor/canvas/${AUTH}/content/imgcomfort/language-masters/en-global/img-home/services/find-a-store.html`;
+const IMG_MASTER = `https://${AUTH}/ui#/@ekornes/aem/universal-editor/canvas/${AUTH}/content/imgcomfort/language-masters/en/img-home/services/find-a-store.html`;
 
 function places(url) {
   return Object.fromEntries(buildPlaces(Sites.getPageContext(url), url).map(p => [p.id, p]));
@@ -185,5 +185,20 @@ describe('popup helpers', () => {
     expect(pagePath(IMG_TEST)).toBe('/img-home/services/find-a-store');
     expect(pagePath(IMG_EDITOR)).toBe('/img-home/services/find-a-store');
     expect(pagePath('https://www-test.imgcomfort.com/en-gb/')).toBe('/');
+  });
+});
+
+describe('language master homepage', () => {
+  const HOME = `https://${AUTH}/ui#/@ekornes/aem/universal-editor/canvas/${AUTH}/content/imgcomfort/language-masters/en.html`;
+  test('IMG English master (en) lists its live copies, each opening the same page', () => {
+    const c = Sites.getPageContext(HOME);
+    expect(c).toMatchObject({ isLanguageMaster: true, master: 'en' });
+    const copies = c.actions.filter(a => a.id === 'open-live-copy');
+    expect(copies.map(a => a.market)).toEqual(expect.arrayContaining(['global', 'en-us', 'en-gb', 'en-au']));
+    expect(copies.find(a => a.market === 'en-gb').url).toBe(HOME.replace('language-masters/en.html', 'en-gb.html'));
+  });
+  test('a live copy homepage goes back to the master', () => {
+    const gb = HOME.replace('language-masters/en.html', 'en-gb.html');
+    expect(Sites.toLanguageMaster(gb)).toBe(HOME);
   });
 });

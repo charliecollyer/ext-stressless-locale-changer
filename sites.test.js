@@ -5,7 +5,7 @@ const EDITOR = `https://${HOST}/ui#/@ekornes/aem/universal-editor/canvas/${HOST}
 const PREVIEW = `https://${HOST}/content/imgcomfort/en-gb/img-home/services/find-a-store.html`;
 const OLD_EDITOR = `https://${HOST}/editor.html/content/imgcomfort/en-gb/img-home/services/find-a-store.html`;
 const LIVE = 'https://www-test.imgcomfort.com/en-gb/img-home/services/find-a-store';
-const MASTER_PREVIEW = `https://${HOST}/content/imgcomfort/language-masters/en-global/img-home/services/find-a-store.html`;
+const MASTER_PREVIEW = `https://${HOST}/content/imgcomfort/language-masters/en/img-home/services/find-a-store.html`;
 
 describe('brand data', () => {
   test('every brand has unique market codes', () => {
@@ -115,7 +115,7 @@ describe('language masters', () => {
   });
   test('en-us shares the one English master', () => {
     expect(S.toLanguageMaster(EDITOR.replace('/en-gb/', '/en-us/')))
-      .toBe(EDITOR.replace('/en-gb/', '/language-masters/en-global/'));
+      .toBe(EDITOR.replace('/en-gb/', '/language-masters/en/'));
   });
   test('master → one of its live copies', () => {
     expect(S.toLiveCopy(MASTER_PREVIEW, 'en-nz')).toBe(PREVIEW.replace('/en-gb/', '/en-nz/'));
@@ -142,7 +142,7 @@ describe('toAemView', () => {
   });
   test('keeps language-masters paths', () => {
     const ed = S.toAemView(MASTER_PREVIEW, 'editor');
-    expect(ed).toContain('/content/imgcomfort/language-masters/en-global/img-home/services/find-a-store.html');
+    expect(ed).toContain('/content/imgcomfort/language-masters/en/img-home/services/find-a-store.html');
     expect(S.toAemView(ed, 'preview')).toBe(MASTER_PREVIEW);
   });
   test('homepage', () => {
@@ -167,12 +167,12 @@ describe('getPageContext', () => {
   });
   test('IMG editor live copy', () => {
     const c = S.getPageContext(EDITOR);
-    expect(c).toMatchObject({ env: 'aem-editor', market: 'en-gb', master: 'en-global' });
+    expect(c).toMatchObject({ env: 'aem-editor', market: 'en-gb', master: 'en' });
     expect(c.actions.map(a => a.id)).toEqual(['open-live', 'open-master']);
   });
   test('IMG language master lists its live copies', () => {
     const c = S.getPageContext(MASTER_PREVIEW);
-    expect(c).toMatchObject({ env: 'aem-preview', isLanguageMaster: true, master: 'en-global' });
+    expect(c).toMatchObject({ env: 'aem-preview', isLanguageMaster: true, master: 'en' });
     expect(c.liveCopies).toContain('en-au');
     expect(c.actions[0].error).toBe(S.MSG.master);
     expect(c.actions.filter(a => a.id === 'open-live-copy').length).toBe(c.liveCopies.length);
