@@ -19,7 +19,7 @@ The extension isn't in the Edge store, so it's installed from a folder. It takes
 2. **Open extensions.** Type `edge://extensions` in the address bar and press Enter.
 3. **Turn on Developer mode.** Use the toggle in the left-hand menu (or at the bottom left).
 4. **Load it.** Click **Load unpacked** and choose the `stressless-switcher` folder (the one containing `manifest.json`).
-5. **Pin it.** Click the puzzle-piece icon in the toolbar and click the eye/pin icon next to **Stressless Locale Switcher**, so the blue globe icon stays in your toolbar.
+5. **Pin it.** Click the puzzle-piece icon in the toolbar and click the eye/pin icon next to **Site Switcher**, so the blue globe icon stays in your toolbar.
 
 Edge may show a "Turn off extensions in developer mode" warning when it starts. Click away from it; the extension keeps working.
 
@@ -42,7 +42,7 @@ Replace the folder's contents with the new version (or `git pull` if you use Git
 
 **Favourites:** click the ☆ next to a market to add it. Favourites appear as numbered chips above the list. To reorder or remove them, click the sliders icon at the top right.
 
-**Changing shortcuts:** sliders icon → **Change shortcuts**, or go to `edge://extensions/shortcuts`. There's also an optional system-wide shortcut ("Open … (Global)") with no key set by default; set a key there and choose **Global** to use it from outside Edge.
+**Changing shortcuts:** sliders icon → **Change shortcuts**, or go to `edge://extensions/shortcuts`. There's also an optional system-wide shortcut ("Open Site Switcher (Global)") with no key set by default; set a key there and choose **Global** to use it from outside Edge.
 
 ## For developers
 

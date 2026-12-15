@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Stressless Locale Switcher",
-  "version": "4.3",
-  "description": "Quickly switch between Stressless country/language variants",
+  "name": "Site Switcher",
+  "version": "5.0",
+  "description": "Switch Ekornes brand pages between markets, the live and test sites and AEM",
   "permissions": [
     "activeTab",
     "storage",
@@ -25,11 +25,11 @@
       "suggested_key": {
         "default": "Alt+Shift+L"
       },
-      "description": "Open Stressless Locale Switcher"
+      "description": "Open Site Switcher"
     },
     "open-switcher-global": {
       "global": true,
-      "description": "Open Stressless Locale Switcher (Global)"
+      "description": "Open Site Switcher (Global)"
     },
     "jump-aem-live": {
       "suggested_key": {
