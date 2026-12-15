@@ -249,6 +249,16 @@
     return replaceAemTop(url, p.brand, code);
   }
 
+  // ── AEM: same page in the Universal Editor or in preview. Returns the URL, or null. ──
+  function toAemView(url, view) {
+    const p = parseUrl(url);
+    if (!p || !p.env.startsWith('aem') || (view !== 'editor' && view !== 'preview')) return null;
+    const decoded = safeDecode(url);
+    const marker = `/content/${p.brand.aem.contentRoot}/`;
+    const path = decoded.slice(decoded.indexOf(marker)).split(/[?#]/)[0].replace(/\.html$/, '');
+    return view === 'editor' ? editorUrl(path) : `https://${AUTHOR_HOST}${path}.html`;
+  }
+
   // ── Everything a popup needs to render for the current page, or null ──
   function getPageContext(url) {
     const p = parseUrl(url);
@@ -294,7 +304,7 @@
   }
 
   const api = { BRANDS, AUTHOR_HOST, MSG, getBrand, aemMarkets, parseUrl, aemToLive, liveToAem, switchMarket,
-    toLanguageMaster, toLiveCopy, getPageContext, homeUrl };
+    toLanguageMaster, toLiveCopy, toAemView, getPageContext, homeUrl };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Sites = api;
 })(typeof self !== 'undefined' ? self : this);

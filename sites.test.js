@@ -129,6 +129,33 @@ describe('language masters', () => {
   });
 });
 
+describe('toAemView', () => {
+  test('editor → preview and back', () => {
+    expect(S.toAemView(EDITOR, 'preview')).toBe(PREVIEW);
+    expect(S.toAemView(PREVIEW, 'editor')).toBe(EDITOR);
+  });
+  test('old editor.html view → preview', () => {
+    expect(S.toAemView(OLD_EDITOR, 'preview')).toBe(PREVIEW);
+  });
+  test('same view returns the canonical URL', () => {
+    expect(S.toAemView(EDITOR, 'editor')).toBe(EDITOR);
+  });
+  test('keeps language-masters paths', () => {
+    const ed = S.toAemView(MASTER_PREVIEW, 'editor');
+    expect(ed).toContain('/content/imgcomfort/language-masters/en-global/img-home/services/find-a-store.html');
+    expect(S.toAemView(ed, 'preview')).toBe(MASTER_PREVIEW);
+  });
+  test('homepage', () => {
+    const home = `https://${HOST}/content/imgcomfort/en-gb.html`;
+    expect(S.toAemView(S.toAemView(home, 'editor'), 'preview')).toBe(home);
+  });
+  test('null for non-AEM URLs and bad views', () => {
+    expect(S.toAemView(LIVE, 'editor')).toBeNull();
+    expect(S.toAemView('https://www.google.com/', 'preview')).toBeNull();
+    expect(S.toAemView(EDITOR, 'live')).toBeNull();
+  });
+});
+
 describe('getPageContext', () => {
   test('null for unrelated pages', () => {
     expect(S.getPageContext('https://www.google.com/')).toBeNull();
