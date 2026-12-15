@@ -273,6 +273,25 @@
     }
 
     .no-results { padding: 20px 14px; text-align: center; font-size: 12px; color: var(--text-muted); display: none; }
+
+    /* Brand picker and page actions: deliberately minimal, the popup redesign restyles these. */
+    .brand-select {
+      font-family: 'DM Mono', monospace; font-size: 10px; background: var(--surface2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 3px; padding: 2px 4px; max-width: 84px; flex-shrink: 1; min-width: 0;
+    }
+    .env-tag { font-family: 'DM Mono', monospace; font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px; }
+    .page-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .page-actions:empty { display: none; }
+    .action-btn { font-family: 'DM Sans', sans-serif; font-size: 11px; padding: 4px 8px; border-radius: 3px; cursor: pointer;
+      background: var(--accent-dim); border: 1px solid var(--accent-border); color: var(--accent); }
+    .action-btn:hover { background: var(--accent-border); }
+    .action-btn:disabled { opacity: 0.4; cursor: not-allowed; background: transparent; border-color: var(--border); color: var(--text-muted); }
+    .action-label { width: 100%; font-family: 'DM Mono', monospace; font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+    .action-btn.copy { font-family: 'DM Mono', monospace; padding: 3px 6px; }
+    .action-note { width: 100%; font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+    .action-note:empty { display: none; }
+    .locale-item.disabled { opacity: 0.4; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -280,6 +299,7 @@
 <header>
   <span class="logo">SL</span>
   <span class="header-title">Locale Switcher</span>
+  <select class="brand-select" id="brand-select" title="Brand"></select>
   <div class="tab-btns">
     <button class="tab-btn active" id="tab-switch">Switch</button>
     <button class="tab-btn" id="tab-manage">Manage</button>
@@ -295,8 +315,10 @@
   <div class="current-bar">
     <span class="current-label">Active</span>
     <span class="current-locale" id="current-code">—</span>
+    <span class="env-tag" id="env-tag" style="display:none"></span>
     <span class="current-name" id="current-name"></span>
   </div>
+  <div class="page-actions" id="page-actions"></div>
   <div class="search-wrap">
     <input class="search-input" id="search" type="text" placeholder="Filter… (1–9 to pick result or favourite)" autocomplete="off" />
   </div>
@@ -318,6 +340,7 @@
   </div>
 </div>
 
+<script src="sites.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

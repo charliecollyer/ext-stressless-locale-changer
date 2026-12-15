@@ -1,37 +1,8 @@
-const LOCALES = [
-  { group: "🌐 Global",   code: "global", name: "Global" },
-  { group: "🌍 English",  code: "en",    name: "United States" },
-  { group: "🌍 English",  code: "en-au", name: "Australia" },
-  { group: "🌍 English",  code: "en-ca", name: "Canada" },
-  { group: "🌍 English",  code: "en-gb", name: "United Kingdom" },
-  { group: "🌍 English",  code: "en-hk", name: "Hong Kong" },
-  { group: "🌍 English",  code: "en-ie", name: "Ireland" },
-  { group: "🌍 English",  code: "en-nz", name: "New Zealand" },
-  { group: "🌍 English",  code: "en-sg", name: "Singapore" },
-  { group: "🌍 English",  code: "en-tt", name: "Trinidad & Tobago" },
-  { group: "🇩🇪 German",  code: "de-de", name: "Germany" },
-  { group: "🇩🇪 German",  code: "de-at", name: "Austria" },
-  { group: "🇩🇪 German",  code: "de-ch", name: "Switzerland" },
-  { group: "🇫🇷 French",  code: "fr-fr", name: "France" },
-  { group: "🇫🇷 French",  code: "fr-ca", name: "Canada" },
-  { group: "🇫🇷 French",  code: "fr-be", name: "Belgium" },
-  { group: "🇫🇷 French",  code: "fr-ch", name: "Switzerland" },
-  { group: "🇪🇸 Spanish", code: "es-es", name: "Spain" },
-  { group: "🇪🇸 Spanish", code: "es-mx", name: "Mexico" },
-  { group: "🌐 Other",    code: "it-it", name: "Italy" },
-  { group: "🌐 Other",    code: "nl-nl", name: "Netherlands" },
-  { group: "🌐 Other",    code: "nl-be", name: "Belgium – Flemish" },
-  { group: "🌐 Other",    code: "pt-br", name: "Brazil" },
-  { group: "🌍 Nordics",  code: "nb-no", name: "Norway" },
-  { group: "🌍 Nordics",  code: "sv-se", name: "Sweden" },
-  { group: "🌍 Nordics",  code: "fi-fi", name: "Finland" },
-  { group: "🌍 Nordics",  code: "da-dk", name: "Denmark" },
-  { group: "🌏 APAC",     code: "ja-jp", name: "Japan" },
-  { group: "🌏 APAC",     code: "ko-kr", name: "South Korea" },
-  { group: "🌏 APAC",     code: "zh-tw", name: "Taiwan" },
-  { group: "🌏 APAC",     code: "th-th", name: "Thailand" },
-  { group: "🌏 APAC",     code: "tr-tr", name: "Turkey" },
-];
+// Brand data and URL logic live in sites.js (loaded before this file).
+const Sites = (typeof module !== 'undefined' && module.exports) ? require('./sites') : self.Sites;
+
+// Stressless live-site helpers, kept for the existing tests and behaviour.
+const LOCALES = Sites.getBrand('stressless').locales;
 
 const LOCALE_CODES = LOCALES.map(l => l.code);
 const ALL_SEGMENTS = ['global', ...LOCALE_CODES.filter(c => c !== 'global')];
@@ -75,19 +46,106 @@ function saveFavourites(favs, cb) {
   chrome.storage.local.set({ favourites: favs }, cb);
 }
 
+// ── Current brand and page ──
+let ctx = null;                          // Sites.getPageContext() for the active tab, or null
+let brand = Sites.getBrand('stressless'); // brand shown in the list
+let brandLocales = brand.locales;
+let brandMap = LOCALE_MAP;
+
+function setBrand(id) {
+  brand = Sites.getBrand(id) || Sites.getBrand('stressless');
+  const onThisBrand = ctx && ctx.brand.id === brand.id;
+  brandLocales = onThisBrand ? ctx.markets : brand.locales;
+  brandMap = Object.fromEntries(brandLocales.map(l => [l.code, l]));
+}
+
+// Can a market be picked right now? On this brand's page always; otherwise only if it has a site.
+function canNavigate() {
+  return (ctx && ctx.brand.id === brand.id) || !!Sites.homeUrl(brand.id, 'x');
+}
+
+function openUrl(tab, url, newTab) {
+  if (newTab) chrome.tabs.create({ url, ...(tab.index != null ? { index: tab.index + 1 } : {}) });
+  else if (tab.id != null) chrome.tabs.update(tab.id, { url });
+  // In standalone mode the original window is in the background — bring it forward.
+  if (_paramWinId != null) chrome.windows.update(_paramWinId, { focused: true, state: 'normal' });
+}
+
 // ── Navigate to locale ──
 function navigateTo(code) {
+  if (!canNavigate()) return;
   resolveActiveTab(tab => {
     const url = tab.url || '';
-    if (isStressless(url)) {
-      if (tab.id != null) chrome.tabs.update(tab.id, { url: switchUrl(url, code) });
-      // In standalone mode the original window is in the background — bring it forward.
-      if (_paramWinId != null) chrome.windows.update(_paramWinId, { focused: true, state: 'normal' });
-    } else {
-      chrome.tabs.create({ url: `https://www.stressless.com/${code}/` });
+    const onThisBrand = ctx && ctx.brand.id === brand.id;
+    const target = onThisBrand ? Sites.switchMarket(url, code) : null;
+    if (target) openUrl(tab, target, false);
+    else {
+      const home = Sites.homeUrl(brand.id, code);
+      if (!home) return;
+      chrome.tabs.create({ url: home });
     }
     window.close();
   });
+}
+
+// ── Page actions (AEM ↔ site, language master ↔ live copy) ──
+function renderPageActions() {
+  const box = document.getElementById('page-actions');
+  box.innerHTML = '';
+  if (!ctx || ctx.brand.id !== brand.id) return;
+  const notes = [];
+  let copiesLabelled = false;
+  for (const a of ctx.actions) {
+    const isCopy = a.id === 'open-live-copy';
+    if (isCopy && !copiesLabelled) {
+      const lbl = document.createElement('div');
+      lbl.className = 'action-label';
+      lbl.textContent = 'Live copies of this master';
+      box.appendChild(lbl);
+      copiesLabelled = true;
+    }
+    const btn = document.createElement('button');
+    btn.className = 'action-btn' + (isCopy ? ' copy' : '');
+    btn.textContent = isCopy ? a.market : a.label;
+    if (isCopy) btn.title = a.label;
+    btn.dataset.action = a.id;
+    if (a.url) {
+      btn.addEventListener('click', () => resolveActiveTab(tab => { openUrl(tab, a.url, a.newTab); window.close(); }));
+    } else {
+      btn.disabled = true;
+      btn.title = a.error || 'Not available yet';
+      if (a.error && !notes.includes(a.error)) notes.push(a.error);
+    }
+    box.appendChild(btn);
+  }
+  const note = document.createElement('div');
+  note.className = 'action-note';
+  note.textContent = notes.join(' ');
+  box.appendChild(note);
+}
+
+const ENV_LABELS = { 'live': 'Live', 'test': 'Test', 'aem-editor': 'AEM editor', 'aem-preview': 'AEM preview' };
+
+function renderCurrentBar() {
+  const onThisBrand = ctx && ctx.brand.id === brand.id;
+  const code = !onThisBrand ? null : ctx.isLanguageMaster ? `master: ${ctx.master}` : ctx.market;
+  const loc = onThisBrand && ctx.market ? brandMap[ctx.market] : null;
+  document.getElementById('current-code').textContent = code || '(none)';
+  document.getElementById('current-name').textContent = loc ? loc.name : '';
+  const tag = document.getElementById('env-tag');
+  tag.textContent = onThisBrand ? ENV_LABELS[ctx.env] : '';
+  tag.style.display = onThisBrand ? '' : 'none';
+}
+
+function activeCode() {
+  return ctx && ctx.brand.id === brand.id ? ctx.market : null;
+}
+
+function renderAll(favs) {
+  renderCurrentBar();
+  renderPageActions();
+  renderSwitchTab(activeCode(), favs, document.getElementById('search').value);
+  renderManageTab(favs);
 }
 
 // ── Render switch tab ──
@@ -99,7 +157,8 @@ function renderSwitchTab(activeCode, favs, filter) {
   const q = (filter || '').toLowerCase().trim();
   let visibleCount = 0;
 
-  // --- FAVOURITES SECTION ---
+  // --- FAVOURITES SECTION (only this brand's) ---
+  favs = favs.filter(c => brandMap[c]);
   if (!q && favs.length > 0) {
     const label = document.createElement('div');
     label.className = 'group-label';
@@ -107,7 +166,7 @@ function renderSwitchTab(activeCode, favs, filter) {
     container.appendChild(label);
 
     favs.forEach((code, idx) => {
-      const locale = LOCALE_MAP[code];
+      const locale = brandMap[code];
       if (!locale) return;
       const item = makeLocaleItem(locale, activeCode, favs, idx + 1);
       container.appendChild(item);
@@ -117,7 +176,7 @@ function renderSwitchTab(activeCode, favs, filter) {
 
   // --- ALL LOCALES BY GROUP ---
   const groups = {};
-  for (const l of LOCALES) {
+  for (const l of brandLocales) {
     if (q && !l.code.toLowerCase().includes(q) && !l.name.toLowerCase().includes(q) && !l.group.toLowerCase().includes(q)) continue;
     if (!groups[l.group]) groups[l.group] = [];
     groups[l.group].push(l);
@@ -147,7 +206,8 @@ function makeLocaleItem(locale, activeCode, favs, shortcutNum, isSearchBadge = f
   const isActive = locale.code === activeCode;
 
   const item = document.createElement('div');
-  item.className = 'locale-item' + (isActive ? ' active' : '');
+  item.className = 'locale-item' + (isActive ? ' active' : '') + (canNavigate() ? '' : ' disabled');
+  if (!canNavigate()) item.title = `${brand.name} doesn't have a site set up yet. Open one of its AEM pages to switch markets there.`;
   item.dataset.code = locale.code;
 
   // shortcut badge (favourites when search is empty, search results otherwise; 1-indexed)
@@ -199,6 +259,7 @@ function makeLocaleItem(locale, activeCode, favs, shortcutNum, isSearchBadge = f
 function renderManageTab(favs) {
   const container = document.getElementById('fav-list');
   container.innerHTML = '';
+  favs = favs.filter(c => brandMap[c]); // only this brand's favourites; reordering works on codes
 
   if (favs.length === 0) {
     container.innerHTML = '<div class="empty-favs"><span class="em">★</span>No favourites yet.<br>Star locales in the Switch tab.</div>';
@@ -208,7 +269,7 @@ function renderManageTab(favs) {
   let dragSrc = null;
 
   favs.forEach((code, idx) => {
-    const locale = LOCALE_MAP[code];
+    const locale = brandMap[code];
     if (!locale) return;
 
     const item = document.createElement('div');
@@ -271,21 +332,33 @@ function renderManageTab(favs) {
 resolveActiveTab(tab => {
   const url = tab.url || '';
 
-  const activeCode = detectLocale(url);
-  const activeLocale = LOCALE_MAP[activeCode];
-  document.getElementById('current-code').textContent = activeCode || '(none)';
-  document.getElementById('current-name').textContent = activeLocale ? activeLocale.name : '';
+  ctx = Sites.getPageContext(url);
 
-  loadFavourites(favs => {
-    renderSwitchTab(activeCode, favs, '');
-    renderManageTab(favs);
+  // Brand picker: the page's brand if we're on one, otherwise the last brand picked.
+  const sel = document.getElementById('brand-select');
+  for (const b of Sites.BRANDS) {
+    const opt = document.createElement('option');
+    opt.value = b.id;
+    opt.textContent = b.name + (b.sites.length ? '' : ' (AEM only)');
+    sel.appendChild(opt);
+  }
+  sel.addEventListener('change', () => {
+    setBrand(sel.value);
+    chrome.storage.local.set({ lastBrand: brand.id });
+    loadFavourites(renderAll);
+  });
+
+  chrome.storage.local.get('lastBrand', data => {
+    setBrand(ctx ? ctx.brand.id : (data && data.lastBrand) || 'stressless');
+    sel.value = brand.id;
+    loadFavourites(renderAll);
   });
 
   // Search filter
   const searchEl = document.getElementById('search');
   searchEl.addEventListener('input', () => {
     loadFavourites(favs => {
-      renderSwitchTab(activeCode, favs, searchEl.value);
+      renderSwitchTab(activeCode(), favs, searchEl.value);
     });
   });
   searchEl.focus();
@@ -362,7 +435,7 @@ resolveActiveTab(tab => {
         if (target) navigateTo(target.dataset.code);
       } else {
         loadFavourites(favs => {
-          const code = favs[digit - 1];
+          const code = favs.filter(c => brandMap[c])[digit - 1];
           if (code) navigateTo(code);
         });
       }

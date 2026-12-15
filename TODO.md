@@ -54,7 +54,7 @@ Start a new session and say: "Do the Edge Add-ons publishing task in TODO.md." R
 
 ## Jump between AEM and the live site (IMG first)
 
-**Status:** not started. Parked for later. A bookmarklet (below) does the job for now. This replaces the earlier "AEM preview → live page" plan: it now works in both directions and supports the Universal Editor.
+**Status:** built for IMG (Dec 2026): `sites.js`, popup buttons and the Alt+Shift+J shortcut. Still open: homepage path check, production domains, rename. This replaces the earlier "AEM preview → live page" plan: it now works in both directions and supports the Universal Editor.
 
 Jump between an IMG page in AEM and the same page on the live site, in both directions.
 
