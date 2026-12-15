@@ -2,343 +2,313 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Stressless Locale Switcher</title>
+  <title>Site Switcher</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #0f0f0f;
-      --surface: #1a1a1a;
-      --surface2: #242424;
-      --surface3: #2c2c2c;
-      --border: #2e2e2e;
-      --accent: #c8a96e;
-      --accent-dim: rgba(200,169,110,0.12);
-      --accent-border: rgba(200,169,110,0.3);
-      --text: #e8e2d9;
-      --text-muted: #6b6560;
-      --text-dim: #a09890;
-      --red: #e06c75;
+      --bg: #ffffff;
+      --subtle: #f9fafb;
+      --line: #e5e7eb;
+      --line-strong: #d1d5db;
+      --text: #111827;
+      --muted: #4b5563;
+      --faint: #9ca3af;
+      --blue: #2563eb;
+      --blue-text: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --violet-bg: #f5f3ff;
+      --violet-line: #c4b5fd;
+      --violet-text: #4c1d95;
+      --star: #f59e0b;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
     }
 
     body {
-      font-family: 'DM Sans', sans-serif;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 14px;
       background: var(--bg);
       color: var(--text);
-      width: 320px;
-      min-height: 200px;
-      max-height: 580px;
+      width: 360px;
+      max-height: 600px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
+    button { font-family: inherit; color: inherit; }
+    button:disabled { cursor: not-allowed; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+    [hidden] { display: none !important; }
 
+    /* ── Header ── */
     header {
-      padding: 12px 14px 11px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 12px 10px 14px;
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0; position: relative;
     }
     .logo {
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-      font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: var(--accent-dim);
-      border: 1px solid var(--accent-border);
-      padding: 3px 7px;
-      border-radius: 3px;
-      flex-shrink: 0;
+      width: 26px; height: 26px; border-radius: 7px; background: var(--text); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;
     }
-    .header-title { font-size: 12px; color: var(--text-dim); flex: 1; }
-    .tab-btns { display: flex; gap: 2px; }
-    .tab-btn {
-      font-family: 'DM Mono', monospace;
-      font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 3px 7px;
-      border-radius: 3px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.15s;
+    .app-name { font-size: 14px; font-weight: 600; flex: 1; }
+    .brand-btn {
+      display: flex; align-items: center; gap: 6px; padding: 5px 9px; min-height: 32px;
+      border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg);
+      font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .tab-btn.active { background: var(--surface2); border-color: var(--border); color: var(--text); }
+    .brand-btn:hover { background: var(--subtle); }
+    .icon-btn {
+      width: 32px; height: 32px; border-radius: 8px; border: none; background: transparent;
+      color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:hover { background: var(--subtle); color: var(--text); }
 
-    .not-on-site {
-      padding: 32px 20px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 13px;
-      line-height: 1.6;
+    .brand-menu {
+      position: absolute; top: 46px; right: 48px; width: 280px; z-index: 10;
+      background: var(--bg); border-radius: 10px; padding: 5px;
+      box-shadow: 0 8px 24px rgba(17,24,39,.2), 0 0 0 1px rgba(17,24,39,.08);
+      display: flex; flex-direction: column;
     }
-    .not-on-site span {
-      display: block;
-      font-family: 'DM Mono', monospace;
-      font-size: 11px;
-      color: var(--accent);
-      margin-bottom: 8px;
+    .brand-opt {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border: none; border-radius: 6px; background: transparent;
+      font-size: 13px; text-align: left; cursor: pointer;
     }
+    .brand-opt:hover:not(:disabled) { background: var(--subtle); }
+    .brand-opt.current { background: var(--blue-bg); color: var(--blue-text); font-weight: 600; }
+    .brand-opt:disabled { color: var(--faint); }
+    .brand-opt small { white-space: nowrap; font-size: 11px; color: var(--muted); font-weight: 400; }
+    .brand-opt:disabled small { color: var(--faint); }
 
-    .current-bar {
-      padding: 9px 14px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .current-label {
-      font-family: 'DM Mono', monospace;
-      font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--text-muted);
-    }
-    .current-locale { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; color: var(--accent); }
-    .current-name { font-size: 12px; color: var(--text-dim); margin-left: auto; }
+    /* ── Page card ── */
+    .page { padding: 12px 14px 4px; display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
+    .page-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .page-title { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .page-code { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .env-pill { margin-left: auto; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .env-live { background: #dcfce7; color: #166534; }
+    .env-test { background: #fef3c7; color: #92400e; }
+    .env-aem-preview { background: #e0f2fe; color: #075985; }
+    .env-aem-editor { background: #ede9fe; color: #5b21b6; }
+    .page-path { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .search-wrap { padding: 9px 14px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
-    .search-input {
-      width: 100%;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-      font-size: 13px;
-      padding: 7px 10px;
-      outline: none;
-      transition: border-color 0.15s;
+    /* ── Places ── */
+    .places-wrap { padding: 8px 14px 12px; display: flex; flex-direction: column; gap: 7px; flex-shrink: 0; }
+    .label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .places { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .place {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 8px 2px 7px; min-height: 56px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--bg); cursor: pointer;
     }
-    .search-input::placeholder { color: var(--text-muted); }
-    .search-input:focus { border-color: var(--accent-border); }
+    .place:hover:not(:disabled):not(.current) { border-color: var(--line-strong); background: var(--subtle); }
+    .place b { font-size: 13px; font-weight: 600; }
+    .place small { font-size: 10.5px; color: var(--muted); }
+    .place.current { border-color: var(--blue); background: var(--blue-bg); color: var(--blue-text); cursor: default; }
+    .place.current small { color: var(--blue-text); }
+    .place:disabled { background: var(--subtle); color: var(--faint); }
+    .place:disabled small { color: var(--faint); }
+    .hint-note { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
 
-    .scroll-area {
-      overflow-y: auto;
-      flex: 1;
-      padding: 4px 0 8px;
+    .master-link {
+      display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px;
+      border-radius: 10px; border: 1px dashed var(--violet-line); background: var(--violet-bg);
+      color: var(--violet-text); font-size: 13px; cursor: pointer; text-align: left;
     }
-    .scroll-area::-webkit-scrollbar { width: 4px; }
-    .scroll-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-    .group-label {
-      font-family: 'DM Mono', monospace;
-      font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--text-muted);
-      padding: 8px 14px 4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .master-link:hover { border-style: solid; }
+    .copies {
+      margin: 0 14px 12px; padding: 12px; border-radius: 10px; background: var(--violet-bg);
+      display: flex; flex-direction: column; gap: 9px; flex-shrink: 0;
     }
-    .group-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-
-    .locale-item {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 14px;
-      cursor: pointer;
-      border-left: 2px solid transparent;
-      transition: background 0.1s, border-color 0.1s;
-      user-select: none;
+    .copies p { font-size: 12.5px; line-height: 1.45; color: var(--violet-text); }
+    .copy-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .copy-btn {
+      padding: 5px 9px; min-height: 30px; border-radius: 8px; border: 1px solid var(--violet-line);
+      background: var(--bg); font-size: 12px; font-weight: 500; color: var(--violet-text); cursor: pointer;
     }
-    .locale-item:hover { background: var(--surface); }
-    .locale-item.active { background: var(--accent-dim); border-left-color: var(--accent); }
-    .locale-item.kb-highlight { background: var(--surface2); border-left-color: var(--text-muted); outline: none; }
+    .copy-btn:hover { background: #ede9fe; }
 
-    .shortcut-badge {
-      font-family: 'DM Mono', monospace;
-      font-size: 9px;
-      font-weight: 500;
-      background: var(--surface3);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 1px 5px;
-      color: var(--text-muted);
-      flex-shrink: 0;
-      min-width: 18px;
-      text-align: center;
+    /* ── Empty state ── */
+    .empty { padding: 24px 22px 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; flex-shrink: 0; }
+    .empty h2 { font-size: 15px; font-weight: 600; }
+    .empty p { font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+    /* ── Markets ── */
+    .markets { border-top: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; flex: 1; }
+    .markets-head { padding: 10px 14px 8px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+    .markets-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .stay-note { font-size: 11px; color: var(--muted); }
+    .search {
+      width: 100%; min-height: 36px; padding: 0 11px; border-radius: 9px;
+      border: 1px solid var(--line-strong); background: var(--subtle); font: inherit; font-size: 14px; color: var(--text);
     }
-    .locale-item.active .shortcut-badge { background: var(--accent-dim); border-color: var(--accent-border); color: var(--accent); }
-    .shortcut-badge.search-badge { background: #1a2a3a; border-color: #3a6ea8; color: #7ab3e0; min-width: 24px; }
-
-    .locale-code { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; color: var(--text); width: 58px; flex-shrink: 0; }
-    .locale-item.active .locale-code { color: var(--accent); }
-    .locale-name { font-size: 12px; color: var(--text-dim); flex: 1; }
-    .locale-item.active .locale-name { color: var(--text); }
-
-    .fav-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 13px;
-      color: var(--text-muted);
-      opacity: 0;
-      transition: opacity 0.15s, transform 0.1s, color 0.15s;
-      flex-shrink: 0;
-      padding: 2px;
-      line-height: 1;
+    .search:focus { outline: 2px solid var(--blue); outline-offset: -1px; background: var(--bg); }
+    .fav-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .fav-chip {
+      display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 3px; min-height: 28px;
+      border-radius: 8px; border: 1px solid var(--line); background: var(--bg); font-size: 12px; font-weight: 500; cursor: pointer;
     }
-    .locale-item:hover .fav-btn { opacity: 1; }
-    .fav-btn:hover { color: var(--accent); transform: scale(1.2); }
-    .fav-btn.is-fav { opacity: 1; color: var(--accent); }
-
-    /* MANAGE TAB */
-    .manage-view {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 14px;
-    }
-    .manage-view::-webkit-scrollbar { width: 4px; }
-    .manage-view::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-    .manage-hint {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-      line-height: 1.6;
-    }
-    .manage-hint strong { color: var(--accent); font-weight: 500; }
-
-    .fav-list { display: flex; flex-direction: column; gap: 3px; }
-
-    .fav-manage-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      cursor: grab;
-      transition: border-color 0.1s, opacity 0.1s;
-    }
-    .fav-manage-item:hover { border-color: var(--accent-border); }
-    .fav-manage-item.dragging { opacity: 0.3; }
-    .fav-manage-item.drag-over { border-color: var(--accent); border-style: dashed; }
-
-    .fav-num {
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-      color: var(--text-muted);
-      width: 14px;
-      flex-shrink: 0;
-      text-align: center;
-    }
-    .fav-code { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--accent); width: 56px; flex-shrink: 0; }
-    .fav-name { font-size: 12px; color: var(--text-dim); flex: 1; }
-    .fav-handle { font-size: 12px; color: var(--border); }
-    .remove-btn {
-      background: none; border: none; cursor: pointer;
-      color: var(--text-muted); font-size: 15px; line-height: 1;
-      opacity: 0.4; padding: 2px 4px;
-      transition: opacity 0.1s, color 0.1s;
-    }
-    .remove-btn:hover { opacity: 1; color: var(--red); }
-
-    .empty-favs {
-      text-align: center;
-      padding: 24px 0;
-      color: var(--text-muted);
-      font-size: 12px;
-      line-height: 1.8;
-    }
-    .empty-favs .em { display: block; font-size: 22px; margin-bottom: 4px; }
-
-    .shortcut-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
-    .shortcut-section h3 {
-      font-size: 10px; font-family: 'DM Mono', monospace;
-      text-transform: uppercase; letter-spacing: 0.1em;
-      color: var(--text-muted); margin-bottom: 8px;
-    }
-    .shortcut-info { font-size: 12px; color: var(--text-dim); line-height: 1.7; }
-    .shortcut-info a { color: var(--accent); text-decoration: none; }
-    .shortcut-info a:hover { text-decoration: underline; }
-    .kbd {
-      font-family: 'DM Mono', monospace; font-size: 11px;
-      background: var(--surface2); border: 1px solid var(--border);
-      border-radius: 3px; padding: 1px 5px; color: var(--text);
+    .fav-chip:hover:not(:disabled) { border-color: var(--line-strong); }
+    .fav-chip.current { border-color: var(--blue); background: var(--blue-bg); }
+    .fav-chip:disabled { color: var(--faint); }
+    .num {
+      min-width: 18px; height: 20px; padding: 0 4px; border-radius: 5px; background: var(--line);
+      font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; color: var(--text);
     }
 
-    .no-results { padding: 20px 14px; text-align: center; font-size: 12px; color: var(--text-muted); display: none; }
-
-    /* Brand picker and page actions: deliberately minimal, the popup redesign restyles these. */
-    .brand-select {
-      font-family: 'DM Mono', monospace; font-size: 10px; background: var(--surface2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 3px; padding: 2px 4px; max-width: 84px; flex-shrink: 1; min-width: 0;
+    .market-list { overflow-y: auto; padding: 0 6px 8px; flex: 1; min-height: 80px; }
+    .market-list::-webkit-scrollbar { width: 6px; }
+    .market-list::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
+    .group { padding: 9px 8px 3px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .market-row { display: flex; align-items: center; border-radius: 8px; }
+    .market-row:hover { background: var(--subtle); }
+    .market-row.current { background: var(--blue-bg); }
+    .market-row.kb { background: #e5e7eb; }
+    .market-go {
+      flex: 1; display: flex; align-items: center; gap: 9px; min-height: 34px; padding: 0 8px;
+      border: none; background: transparent; text-align: left; cursor: pointer; font-size: 13.5px; min-width: 0;
     }
-    .env-tag { font-family: 'DM Mono', monospace; font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--text-muted); border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px; }
-    .page-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
-    .page-actions:empty { display: none; }
-    .action-btn { font-family: 'DM Sans', sans-serif; font-size: 11px; padding: 4px 8px; border-radius: 3px; cursor: pointer;
-      background: var(--accent-dim); border: 1px solid var(--accent-border); color: var(--accent); }
-    .action-btn:hover { background: var(--accent-border); }
-    .action-btn:disabled { opacity: 0.4; cursor: not-allowed; background: transparent; border-color: var(--border); color: var(--text-muted); }
-    .action-label { width: 100%; font-family: 'DM Mono', monospace; font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
-    .action-btn.copy { font-family: 'DM Mono', monospace; padding: 3px 6px; }
-    .action-note { width: 100%; font-size: 11px; color: var(--text-muted); line-height: 1.4; }
-    .action-note:empty { display: none; }
-    .locale-item.disabled { opacity: 0.4; cursor: not-allowed; }
+    .market-go:disabled { color: var(--faint); }
+    .market-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .market-row.current .market-name { font-weight: 600; }
+    .market-code { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .market-tag { font-size: 11px; font-weight: 600; color: var(--blue-text); min-width: 46px; text-align: right; }
+    .star {
+      width: 32px; height: 32px; border: none; background: transparent; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; color: var(--faint); flex-shrink: 0;
+    }
+    .star svg { width: 15px; height: 15px; }
+    .star:hover { color: var(--star); }
+    .star.on { color: var(--star); }
+    .star.on svg { fill: currentColor; }
+    .no-results { padding: 14px; font-size: 13px; color: var(--muted); }
+    .markets-off { padding: 0 14px 12px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    /* ── Settings ── */
+    .settings { padding: 12px 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .settings h2 { font-size: 15px; font-weight: 600; }
+    .settings h3 { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 6px; }
+    .settings p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .back-btn {
+      align-self: flex-start; display: flex; align-items: center; gap: 4px; padding: 4px 8px 4px 4px;
+      border: none; background: transparent; color: var(--blue-text); font-size: 13px; cursor: pointer; border-radius: 6px;
+    }
+    .back-btn:hover { background: var(--subtle); }
+    .fav-list { display: flex; flex-direction: column; gap: 4px; }
+    .fav-item {
+      display: flex; align-items: center; gap: 9px; padding: 6px 6px 6px 8px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--bg); cursor: grab; font-size: 13px;
+    }
+    .fav-item.dragging { opacity: .35; }
+    .fav-item.drag-over { border-color: var(--blue); border-style: dashed; }
+    .fav-item .market-name { flex: 1; }
+    .grip { color: var(--faint); font-size: 14px; }
+    .remove {
+      width: 28px; height: 28px; border: none; background: transparent; border-radius: 6px;
+      color: var(--muted); cursor: pointer; font-size: 17px; line-height: 1;
+    }
+    .remove:hover { background: #fee2e2; color: #b91c1c; }
+    .kbd { font-family: var(--mono); font-size: 11px; background: var(--subtle); border: 1px solid var(--line-strong); border-radius: 4px; padding: 0 5px; color: var(--text); }
+    .settings a { color: var(--blue-text); }
+    .reload-btn {
+      margin-top: 8px; min-height: 34px; padding: 0 14px; border-radius: 8px;
+      border: 1px solid var(--line-strong); background: var(--bg); font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .reload-btn:hover { background: var(--subtle); }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--line); padding: 7px 14px; display: flex; gap: 12px;
+      font-size: 11px; color: var(--muted); background: var(--subtle); flex-shrink: 0;
+    }
+    footer b { color: var(--text); font-weight: 600; }
   </style>
 </head>
 <body>
 
 <header>
-  <span class="logo">SL</span>
-  <span class="header-title">Locale Switcher</span>
-  <select class="brand-select" id="brand-select" title="Brand"></select>
-  <div class="tab-btns">
-    <button class="tab-btn active" id="tab-switch">Switch</button>
-    <button class="tab-btn" id="tab-manage">Manage</button>
-  </div>
+  <span class="logo" aria-hidden="true">E</span>
+  <span class="app-name">Site Switcher</span>
+  <button class="brand-btn" id="brand-btn" aria-haspopup="true" aria-expanded="false" title="Choose brand">
+    <span id="brand-name">Brand</span>
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+  <button class="icon-btn" id="settings-btn" aria-label="Favourites and settings" title="Favourites and settings">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+  </button>
+  <div class="brand-menu" id="brand-menu" role="menu" hidden></div>
 </header>
 
-<div id="not-on-site" class="not-on-site" style="display:none">
-  <span>Not on Stressless</span>
-  Navigate to stressless.com or<br>shop.stressless.com to use this switcher.
-</div>
-
-<div id="view-switch" style="display:flex; flex-direction:column; flex:1; overflow:hidden; min-height:0">
-  <div class="current-bar">
-    <span class="current-label">Active</span>
-    <span class="current-locale" id="current-code">—</span>
-    <span class="env-tag" id="env-tag" style="display:none"></span>
-    <span class="current-name" id="current-name"></span>
-  </div>
-  <div class="page-actions" id="page-actions"></div>
-  <div class="search-wrap">
-    <input class="search-input" id="search" type="text" placeholder="Filter… (1–9 to pick result or favourite)" autocomplete="off" />
-  </div>
-  <div class="scroll-area" id="locale-list"></div>
-  <div class="no-results" id="no-results">No locales match</div>
-</div>
-
-<div id="view-manage" style="display:none; flex-direction:column; flex:1; overflow:hidden; min-height:0">
-  <div class="manage-view">
-    <p class="manage-hint">Star ★ any locale in the Switch tab to favourite it. Drag rows here to reorder — positions map to number keys <strong>1–9</strong>.</p>
-    <div class="fav-list" id="fav-list"></div>
-    <div class="shortcut-section">
-      <h3>Keyboard Shortcut</h3>
-      <p class="shortcut-info">
-        Default shortcut: <span class="kbd">Alt+Shift+L</span><br>
-        To reassign it, open <a href="#" id="shortcuts-link">chrome://extensions/shortcuts</a> and find <em>Stressless Locale Switcher</em>.
-      </p>
+<div id="view-main" style="display:flex; flex-direction:column; flex:1; min-height:0; overflow:hidden">
+  <section class="page" id="page-card" hidden>
+    <div class="page-top">
+      <span class="page-title" id="page-title"></span>
+      <span class="page-code" id="page-code"></span>
+      <span class="env-pill" id="env-pill"></span>
     </div>
+    <span class="page-path" id="page-path"></span>
+  </section>
+
+  <section class="places-wrap" id="places-wrap" hidden>
+    <span class="label">Open this page on</span>
+    <div class="places" id="places"></div>
+    <p class="hint-note" id="places-note" hidden></p>
+    <button class="master-link" id="master-link" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M6 9l6-6 6 6M5 21h14"/></svg>
+      <span>Go to language master <b id="master-name"></b></span>
+    </button>
+  </section>
+
+  <section class="copies" id="copies" hidden>
+    <p id="copies-text"></p>
+    <div class="copy-list" id="copy-list"></div>
+  </section>
+
+  <section class="empty" id="empty" hidden>
+    <h2 id="empty-title"></h2>
+    <p id="empty-text"></p>
+  </section>
+
+  <section class="markets" id="markets">
+    <div class="markets-head">
+      <div class="markets-title">
+        <span class="label">Switch market</span>
+        <span class="stay-note" id="stay-note"></span>
+      </div>
+      <input class="search" id="search" type="text" placeholder="Search country or code…" autocomplete="off" aria-label="Search markets">
+      <div class="fav-chips" id="fav-chips"></div>
+    </div>
+    <p class="markets-off" id="markets-off" hidden></p>
+    <div class="market-list" id="market-list"></div>
+  </section>
+</div>
+
+<div id="view-settings" class="settings" hidden>
+  <button class="back-btn" id="back-btn">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    Back
+  </button>
+  <h2>Favourites</h2>
+  <p>Star a market in the list to add it. Drag to reorder: the first nine get the number keys <b>1–9</b>.</p>
+  <div class="fav-list" id="fav-list"></div>
+  <h3>Keyboard shortcuts</h3>
+  <p>
+    <span class="kbd">Alt+Shift+L</span> opens this switcher.<br>
+    <span class="kbd">Alt+Shift+J</span> jumps between AEM and the site.<br>
+    In the list: type to search, <span class="kbd">1–9</span> to pick, <span class="kbd">↑ ↓</span> and <span class="kbd">Enter</span>, <span class="kbd">Esc</span> to close.<br>
+    <a href="#" id="shortcuts-link">Change shortcuts</a>
+  </p>
+  <div id="reload-section" hidden>
+    <h3>Updating</h3>
+    <p>After pulling new code, reload the extension to pick up shortcut, icon or manifest changes.</p>
+    <button class="reload-btn" id="reload-btn">Reload extension</button>
   </div>
 </div>
+
+<footer id="footer">
+  <span><b>1–9</b> favourite</span><span><b>↑↓</b> move</span><span><b>Enter</b> go</span><span><b>Esc</b> close</span>
+</footer>
 
 <script src="sites.js"></script>
 <script src="popup.js"></script>

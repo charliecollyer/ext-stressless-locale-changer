@@ -118,3 +118,87 @@ describe('LOCALE_MAP', () => {
     expect(new Set(codes).size).toBe(codes.length);
   });
 });
+
+// ── Popup helpers: "Open this page on" buttons ───────────────────────────────
+
+const { buildPlaces, brandAvailable, plainGroup, pagePath } = require('./stressless-switcher/popup');
+const Sites = require('./stressless-switcher/sites');
+
+const AUTH = 'author-p221173-e2331669.adobeaemcloud.com';
+const IMG_TEST = 'https://www-test.imgcomfort.com/en-gb/img-home/services/find-a-store';
+const IMG_EDITOR = `https://${AUTH}/ui#/@ekornes/aem/universal-editor/canvas/${AUTH}/content/imgcomfort/en-gb/img-home/services/find-a-store.html`;
+const IMG_PREVIEW = `https://${AUTH}/content/imgcomfort/en-gb/img-home/services/find-a-store.html`;
+const IMG_MASTER = `https://${AUTH}/ui#/@ekornes/aem/universal-editor/canvas/${AUTH}/content/imgcomfort/language-masters/en/img-home/services/find-a-store.html`;
+
+function places(url) {
+  return Object.fromEntries(buildPlaces(Sites.getPageContext(url), url).map(p => [p.id, p]));
+}
+
+describe('buildPlaces', () => {
+  test('IMG test site: here on test, editor and preview open in a new tab, live not yet', () => {
+    const p = places(IMG_TEST);
+    expect(p.test.state).toBe('current');
+    expect(p['aem-editor']).toMatchObject({ state: 'ready', url: IMG_EDITOR, newTab: true });
+    expect(p['aem-preview']).toMatchObject({ state: 'ready', url: IMG_PREVIEW, newTab: true });
+    expect(p.live.state).toBe('off');
+  });
+  test('IMG editor: test site in a new tab, preview in the same tab', () => {
+    const p = places(IMG_EDITOR);
+    expect(p['aem-editor'].state).toBe('current');
+    expect(p.test).toMatchObject({ state: 'ready', url: IMG_TEST, newTab: true });
+    expect(p['aem-preview']).toMatchObject({ state: 'ready', url: IMG_PREVIEW, newTab: false });
+  });
+  test('IMG preview: test site and editor in the same tab', () => {
+    const p = places(IMG_PREVIEW);
+    expect(p['aem-preview'].state).toBe('current');
+    expect(p.test).toMatchObject({ state: 'ready', url: IMG_TEST, newTab: false });
+    expect(p['aem-editor']).toMatchObject({ state: 'ready', url: IMG_EDITOR });
+  });
+  test('language master: test site is off with the master message', () => {
+    const p = places(IMG_MASTER);
+    expect(p.test.state).toBe('off');
+    expect(p.test.tip).toBe(Sites.MSG.master);
+    expect(p['aem-preview'].state).toBe('ready');
+  });
+  test('Stressless live: AEM places are off, no test site', () => {
+    const p = places('https://www.stressless.com/en-gb/recliners');
+    expect(p.live.state).toBe('current');
+    expect(p.test.state).toBe('off');
+    expect(p['aem-editor'].state).toBe('off');
+    expect(p['aem-preview'].state).toBe('off');
+  });
+});
+
+describe('popup helpers', () => {
+  test('brandAvailable: brands with a site, or the brand of the current page', () => {
+    expect(brandAvailable(Sites.getBrand('img'), null)).toBe(true);
+    expect(brandAvailable(Sites.getBrand('stressless'), null)).toBe(true);
+    expect(brandAvailable(Sites.getBrand('svane'), null)).toBe(false);
+    expect(brandAvailable(Sites.getBrand('svane'), { brand: { id: 'svane' } })).toBe(true);
+  });
+  test('plainGroup drops the leading emoji', () => {
+    expect(plainGroup('🌍 English')).toBe('English');
+    expect(plainGroup('🇩🇪 German')).toBe('German');
+    expect(plainGroup('Europe')).toBe('Europe');
+  });
+  test('pagePath shows the path after the market', () => {
+    expect(pagePath(IMG_TEST)).toBe('/img-home/services/find-a-store');
+    expect(pagePath(IMG_EDITOR)).toBe('/img-home/services/find-a-store');
+    expect(pagePath('https://www-test.imgcomfort.com/en-gb/')).toBe('/');
+  });
+});
+
+describe('language master homepage', () => {
+  const HOME = `https://${AUTH}/ui#/@ekornes/aem/universal-editor/canvas/${AUTH}/content/imgcomfort/language-masters/en.html`;
+  test('IMG English master (en) lists its live copies, each opening the same page', () => {
+    const c = Sites.getPageContext(HOME);
+    expect(c).toMatchObject({ isLanguageMaster: true, master: 'en' });
+    const copies = c.actions.filter(a => a.id === 'open-live-copy');
+    expect(copies.map(a => a.market)).toEqual(expect.arrayContaining(['global', 'en-us', 'en-gb', 'en-au']));
+    expect(copies.find(a => a.market === 'en-gb').url).toBe(HOME.replace('language-masters/en.html', 'en-gb.html'));
+  });
+  test('a live copy homepage goes back to the master', () => {
+    const gb = HOME.replace('language-masters/en.html', 'en-gb.html');
+    expect(Sites.toLanguageMaster(gb)).toBe(HOME);
+  });
+});
