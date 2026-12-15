@@ -47,10 +47,7 @@
       border-bottom: 1px solid var(--line);
       flex-shrink: 0; position: relative;
     }
-    .logo {
-      width: 26px; height: 26px; border-radius: 7px; background: var(--text); color: #fff;
-      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;
-    }
+    .logo { width: 26px; height: 26px; display: block; }
     .app-name { font-size: 14px; font-weight: 600; flex: 1; }
     .brand-btn {
       display: flex; align-items: center; gap: 6px; padding: 5px 9px; min-height: 32px;
@@ -228,7 +225,7 @@
 <body>
 
 <header>
-  <span class="logo" aria-hidden="true">E</span>
+  <img class="logo" src="icons/icon-48.png" alt="" width="26" height="26">
   <span class="app-name">Site Switcher</span>
   <button class="brand-btn" id="brand-btn" aria-haspopup="true" aria-expanded="false" title="Choose brand">
     <span id="brand-name">Brand</span>

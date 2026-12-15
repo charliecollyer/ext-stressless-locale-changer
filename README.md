@@ -1,57 +1,51 @@
-# Stressless Locale Switcher
+# Site Switcher
 
-A Chrome extension for quickly switching locales on stressless.com and shop.stressless.com (32 locales including /global).
+A Microsoft Edge (and Chrome) extension for Ekornes websites. Open it on a page and it shows:
 
-<img width="317" height="575" alt="CleanShot 2026-05-07 at 14 44 49" src="https://github.com/user-attachments/assets/ef4e5229-1b2b-43cb-80b4-8cdd5f8c6b92" />
+- **Where you are:** brand, market and whether you're on the live site, the test site, the AEM editor or AEM preview.
+- **Open this page on:** one click to the same page on the live site, test site, AEM preview or AEM editor.
+- **Language masters:** jump from a market page to its language master in AEM, or from a master to any of its market copies.
+- **Switch market:** pick another country and stay where you are (test site stays test site, editor stays editor).
 
-## Installation
+![The popup on the IMG test site](docs/images/popup.png)
 
-1. **Download & unzip** — Save the `stressless-switcher.zip` file and unzip it to a permanent folder on your computer.
-2. **Open Chrome Extensions** — Type `chrome://extensions` in your address bar and press Enter.
-3. **Enable Developer Mode** — Toggle on "Developer mode" in the top-right corner.
-4. **Load the extension** — Click "Load unpacked" and select the unzipped `stressless-switcher` folder.
-5. **Pin it** — Click the puzzle piece 🧩 in Chrome's toolbar and pin the extension for easy one-click access.
+Works today on **IMG** (test site `www-test.imgcomfort.com` and AEM) and **Stressless** (market switching on `stressless.com`). The other Ekornes brands are listed as "Coming soon".
 
-## Publishing
+## Installing (Edge)
 
-Updates are published to the Microsoft Edge Add-ons store as a hidden listing by pushing a version tag. See [docs/PUBLISHING.md](docs/PUBLISHING.md) for the one-time setup and release steps.
+The extension isn't in the Edge store, so it's installed from a folder. It takes two minutes.
 
-## Keyboard Shortcuts
+1. **Get the folder.** Ask Charlie for the `stressless-switcher` folder (or download this repository as a ZIP and unzip it). Put it somewhere permanent, such as `Documents\Site Switcher`, because Edge loads it from there every time.
+2. **Open extensions.** Type `edge://extensions` in the address bar and press Enter.
+3. **Turn on Developer mode.** Use the toggle in the left-hand menu (or at the bottom left).
+4. **Load it.** Click **Load unpacked** and choose the `stressless-switcher` folder (the one containing `manifest.json`).
+5. **Pin it.** Click the puzzle-piece icon in the toolbar and click the eye/pin icon next to **Site Switcher**, so the blue globe icon stays in your toolbar.
 
-| Action | Shortcut / How |
+Edge may show a "Turn off extensions in developer mode" warning when it starts. Click away from it; the extension keeps working.
+
+### Updating
+
+Replace the folder's contents with the new version (or `git pull` if you use Git). Then open the switcher, click the **sliders icon** at the top right, and click **Reload extension**.
+
+## Using it
+
+| Action | How |
 |---|---|
-| Open the switcher | `Alt + Shift + L` (customisable) |
-| Open the switcher (system-wide) | Global shortcut — opt in at `chrome://extensions/shortcuts` |
-| Filter locales | Just start typing a country name or code |
-| Cycle through results | `Tab` / `Shift+Tab` or `↑↓` |
-| Go to locale | `Enter` or click any row |
-| Jump to favourite | `1`–`9` (when search box is empty) |
-| Jump to search result | `1`–`9` (while typing — picks the Nth result shown) |
-| Close without switching | `Esc` |
+| Open the switcher | Click the globe icon, or `Alt + Shift + L` |
+| Jump between AEM and the site | `Alt + Shift + J` (no popup needed) |
+| Search markets | Just start typing a country name or code |
+| Move through results | `↑` `↓`, or `Tab` / `Shift+Tab` while searching |
+| Go to a market | `Enter`, or click it |
+| Go to a favourite | `1`–`9` (when the search box is empty) |
+| Go to a search result | `1`–`9` (while typing: picks the Nth result) |
+| Close | `Esc` |
 
-### Global shortcut (optional)
+**Favourites:** click the ☆ next to a market to add it. Favourites appear as numbered chips above the list. To reorder or remove them, click the sliders icon at the top right.
 
-The extension includes a second shortcut — **"Open Stressless Locale Switcher (Global)"** — that works even when Chrome is not the focused window. It has no default key binding so it won't interfere with anything unless you opt in.
+**Changing shortcuts:** sliders icon → **Change shortcuts**, or go to `edge://extensions/shortcuts`. There's also an optional system-wide shortcut ("Open Site Switcher (Global)") with no key set by default; set a key there and choose **Global** to use it from outside Edge.
 
-To enable it:
+## For developers
 
-1. Go to `chrome://extensions/shortcuts`.
-2. Find "Open Stressless Locale Switcher (Global)" under Stressless Locale Switcher.
-3. Click the input field, press your preferred key combination, and select **Global** from the dropdown.
+See [CLAUDE.md](CLAUDE.md) for how the code is organised. Run the tests with `npm install` then `npm test`. The icon's source is `stressless-switcher/icons/icon.svg`.
 
-When triggered from outside Chrome, a small popup window opens. Pick a locale and Chrome will come to the foreground with the page already switched.
-
-## Favourites & Ordering
-
-Star your most-used locales to build a personal shortlist and jump to them instantly with number keys.
-
-- Hover any locale row in the **Switch** tab — a ★ appears on the right. Click it to favourite.
-- Favourited locales appear at the top of the Switch tab, numbered 1–9.
-- Press `1`–`9` when the switcher is open (and search is empty) to instantly navigate to that favourite.
-- Open the **Manage** tab to drag rows into your preferred order, or click × to remove a favourite.
-
-## Changing the Keyboard Shortcut
-
-1. Open the **Manage** tab and click the link to `chrome://extensions/shortcuts`.
-2. Find "Stressless Locale Switcher" and click the input field next to the shortcut you want to change.
-3. Press your preferred key combination to save it.
+Publishing to the Edge Add-ons store is set up ([docs/PUBLISHING.md](docs/PUBLISHING.md)) but not in use: it needs a Partner Center business account.
