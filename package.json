@@ -1,5 +1,5 @@
 {
-  "name": "stressless-switcher-tests",
+  "name": "site-switcher",
   "private": true,
   "scripts": {
     "test": "jest"

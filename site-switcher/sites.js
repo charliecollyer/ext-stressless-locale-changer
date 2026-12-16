@@ -7,7 +7,6 @@
   // ── Market names, shared by all brands ──
   const M = {
     'global': ['🌐 Global', 'Global'],
-    'int':    ['🌐 Global', 'International'],
     'en':     ['🌍 English', 'English'],
     'en-us':  ['🌍 English', 'United States'],
     'en-gb':  ['🌍 English', 'United Kingdom'],

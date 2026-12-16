@@ -4,7 +4,7 @@ global.chrome = {
   storage: { local: { get: jest.fn(), set: jest.fn() } },
 };
 
-const { detectLocale, switchUrl, isStressless, LOCALES, LOCALE_MAP } = require('./stressless-switcher/popup');
+const { detectLocale, switchUrl, isStressless, LOCALES, LOCALE_MAP } = require('./site-switcher/popup');
 
 // ── isStressless ──────────────────────────────────────────────────────────────
 
@@ -121,8 +121,8 @@ describe('LOCALE_MAP', () => {
 
 // ── Popup helpers: "Open this page on" buttons ───────────────────────────────
 
-const { buildPlaces, brandAvailable, plainGroup, pagePath } = require('./stressless-switcher/popup');
-const Sites = require('./stressless-switcher/sites');
+const { buildPlaces, brandAvailable, plainGroup, pagePath } = require('./site-switcher/popup');
+const Sites = require('./site-switcher/sites');
 
 const AUTH = 'author-p221173-e2331669.adobeaemcloud.com';
 const IMG_TEST = 'https://www-test.imgcomfort.com/en-gb/img-home/services/find-a-store';

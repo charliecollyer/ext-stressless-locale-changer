@@ -9,22 +9,20 @@ This extension started as a Stressless locale switcher, but it should eventually
 What that means for new work:
 - Don't hard-code anything to one brand. Keep per-brand details (domains, AEM content paths, live domains, locale lists) in one place, as data, so adding a brand means adding an entry rather than new code.
 - Features such as locale switching and AEM preview → live page should work the same way across brands.
-- Done (Dec 2026): the extension is now "Site Switcher". The source folder is still `stressless-switcher/`.
+- Done (Dec 2026): the extension is now "Site Switcher", in the `site-switcher/` folder.
 
 ---
 
 ## AEM, test site and market navigation (IMG first)
 
-**Status:** built and in use for IMG (Dec 2026): AEM ↔ test site jump (`Alt+Shift+J` and the popup's "Open this page on" buttons), editor ↔ preview, language master ↔ live copies, and market switching on the site and in AEM. Stressless has live-site market switching only. Brand data and URL logic are in `stressless-switcher/sites.js`. Stressless AEM work starts later in 2027 (its site moves to AEM in July 2027).
+**Status:** built and in use for IMG (Dec 2026): AEM ↔ test site jump (`Alt+Shift+J` and the popup's "Open this page on" buttons), editor ↔ preview, language master ↔ live copies, and market switching on the site and in AEM. Stressless has live-site market switching only. Brand data and URL logic are in `site-switcher/sites.js`. Stressless AEM work starts later in 2027 (its site moves to AEM in July 2027).
 
-Settled: errors from the keyboard shortcut show as a red "!" badge with the reason as its tooltip; the extension is renamed "Site Switcher"; IMG `global` is treated as a market (as the bookmarklet did); one English language master per brand covers every English market.
+Settled: errors from the keyboard shortcut show as a red "!" badge with the reason as its tooltip; the extension is renamed "Site Switcher"; IMG `global` is a market and there is no `int` market (the Confluence docs were out of date); test-site homepages such as `/en-gb/` map to `/content/imgcomfort/en-gb.html` (Charlie checked); one English language master per brand covers every English market.
 
 ### Still open
 
-- **Homepages:** a test-site homepage such as `/en-gb/` maps to `/content/imgcomfort/en-gb.html` in AEM. Check that's where AEM keeps it.
 - **Market format in AEM paths:** the code only handles one segment (`en-gb` / `en_gb`). Confirm AEM never uses two (`/gb/en/`).
-- **IMG `int` market:** the Confluence reference lists `int` as a live copy of the IMG English master and says `/content/imgcomfort/global/` is shared config, not a market. The switcher has `global` but not `int`.
-- **Production domains:** IMG goes live in January 2027. Add its live site to `BRANDS` in `sites.js` then; decide whether the test site stays as a second site.
+- **IMG live site (January 2027):** needs work to bring the live site in properly (add it to `BRANDS` in `sites.js`, check the Live/Test site buttons and Alt+Shift+J). Whether the test site stays alongside it will be decided then.
 - **Other brands' master folder names** (e.g. Stressless `en-global` vs `en`) aren't confirmed in AEM yet.
 - **Right-click menu entry** (optional, needs the `contextMenus` permission): not built.
 - Redirects and vanity URLs on the site won't map to a real AEM page; the "couldn't work out" message is fine for now.
