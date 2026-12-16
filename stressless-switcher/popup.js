@@ -114,9 +114,11 @@ function saveFavourites(favs, cb) {
 }
 function openUrl(url, newTab) {
   resolveActiveTab(tab => {
-    if (newTab) chrome.tabs.create({ url, ...(tab.index != null ? { index: tab.index + 1 } : {}) });
+    // In standalone mode, open new tabs in the original window, not the popup window.
+    const where = _paramWinId != null ? { windowId: _paramWinId } : {};
+    if (newTab) chrome.tabs.create({ url, ...where, ...(tab.index != null ? { index: tab.index + 1 } : {}) });
     else if (tab.id != null) chrome.tabs.update(tab.id, { url });
-    else chrome.tabs.create({ url });
+    else chrome.tabs.create({ url, ...where });
     // In standalone mode the original window is in the background: bring it forward.
     if (_paramWinId != null) chrome.windows.update(_paramWinId, { focused: true, state: 'normal' });
     window.close();

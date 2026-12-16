@@ -1,5 +1,7 @@
 # Publishing to the Microsoft Edge Add-ons store
 
+> **Not in use (Dec 2026).** Store publishing needs a Partner Center business account, so colleagues install the extension unpacked instead (see the README). This guide and `.github/workflows/publish-edge.yml` are kept in case that changes. Don't push `v*` tags until then: the workflow would fail without the secrets below.
+
 The extension is published as a **hidden** listing on the Edge Add-ons store. Only people with the link can find it, and everyone who installs it gets updates automatically.
 
 There are two parts:
@@ -7,7 +9,7 @@ There are two parts:
 - **One-time setup** (steps 1–5): create the listing by hand and connect it to GitHub.
 - **Releasing an update** (step 6): push a version tag and GitHub does the rest.
 
-> Check with your manager or IT before the first submission. The extension uses the Stressless name and logo, and a hidden listing is still on a public store.
+> Check with your manager or IT before the first submission. The extension is for internal Ekornes use, and a hidden listing is still on a public store.
 
 ---
 
@@ -68,19 +70,19 @@ Never paste these into a chat with Claude or commit them to the repo. Add them o
 Do this after the first version has been approved.
 
 1. Make your changes and check them in the browser.
-2. Raise the `"version"` in `stressless-switcher/manifest.json`, for example from `4.3` to `4.4`. Each release needs a new version number.
+2. Raise the `"version"` in `stressless-switcher/manifest.json`, for example from `5.1` to `5.2`. Each release needs a new version number.
 3. Commit and push to `main`.
 4. Tag the release with the same version, prefixed with `v`, and push the tag:
 
    ```bash
-   git tag v4.4
+   git tag v5.2
    ```
 
    ```bash
-   git push origin v4.4
+   git push origin v5.2
    ```
 
-   Or ask Claude: "Release version 4.4 to the Edge store."
+   Or ask Claude: "Release version 5.2 to the Edge store."
 
 Pushing the tag starts the **Publish to Edge Add-ons** workflow (see the repo's **Actions** tab). It runs the tests, checks the tag matches `manifest.json`, zips the extension, uploads it and submits it for review. If any step fails, nothing is submitted.
 

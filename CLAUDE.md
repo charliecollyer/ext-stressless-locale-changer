@@ -14,11 +14,13 @@ npx jest --testNamePattern="replaces existing locale segment"
 
 Tests require `npm install` on first run (installs Jest). There is no build step — the extension is loaded unpacked directly from `stressless-switcher/`.
 
-**Releasing:** pushing a `v*` tag runs `.github/workflows/publish-edge.yml`, which tests, checks the tag matches `manifest.json`'s `version`, zips `stressless-switcher/` and submits it to the Edge Add-ons store via the v1.1 publishing API. Credentials are the repo secrets `EDGE_PRODUCT_ID`, `EDGE_CLIENT_ID`, `EDGE_API_KEY`. Setup and release steps for the user: `docs/PUBLISHING.md`.
+**Releasing:** colleagues install the extension unpacked (steps in `README.md`) and update with `git pull` (or a fresh copy of the folder) plus the popup's **Reload extension** button. Raise `version` in `manifest.json` when the extension's code changes. Edge Add-ons store publishing is set up but **not in use** (it needs a Partner Center business account): pushing a `v*` tag runs `.github/workflows/publish-edge.yml`, which would fail without the repo secrets `EDGE_PRODUCT_ID`, `EDGE_CLIENT_ID`, `EDGE_API_KEY`. Don't push `v*` tags unless asked. Store setup: `docs/PUBLISHING.md`.
+
+`TODO.md` holds the long-term direction, open questions and a saved prompt; read it before design decisions.
 
 ## Architecture
 
-This is a Manifest V3 Chrome extension.
+This is a Manifest V3 extension, used in Microsoft Edge (Chromium, so it also runs in Chrome). Its folder is still called `stressless-switcher/`, but the extension is "Site Switcher" and covers all Ekornes brands (IMG is the one in active use).
 
 **`stressless-switcher/sites.js`** — brand data and all pure URL logic, no DOM or `chrome.*`. Exposed as `self.Sites` (popup via `<script>`, service worker via `importScripts`, Jest via `require`). `BRANDS` holds every Ekornes brand: public `sites` (env `live`/`test`, `onAem`), AEM `contentRoot`, `languageMasters` (master → live copy markets) and `locales`. Functions: `parseUrl`, `aemToLive`, `liveToAem`, `switchMarket` (site or AEM), `toLanguageMaster`, `toLiveCopy`, `toAemView` (editor ↔ preview), and `getPageContext(url)`, which returns everything the popup renders (brand, env, market, master, live copies, markets, actions with `url`/`newTab` or `error`). Adding a brand, domain or market is a data change here. Tested in `sites.test.js`.
 
@@ -31,7 +33,7 @@ This is a Manifest V3 Chrome extension.
 - Keyboard handler `onKey` — Tab/Shift+Tab while searching and Arrow keys move the highlight, Enter picks, 1–9 picks the Nth search result or Nth favourite, Escape closes the menu/settings/popup.
 - Favourites are one array of codes in `chrome.storage.local` shared across brands; each brand shows only its own. Always async.
 
-**`stressless-switcher/background.js`** — service worker. Handles `jump-aem-live` (Alt+Shift+J: AEM ↔ site, like the old bookmarklet; on failure shows a red "!" badge with the reason as tooltip) and the `open-switcher-global` command (system-wide shortcut). Falls back to opening `popup.html` as a standalone window when `chrome.action.openPopup()` is unavailable, passing `tabUrl`/`tabId`/`windowId` as query params. `popup.js` reads these params on init via `_paramTabUrl` etc. to target the correct tab.
+**`stressless-switcher/background.js`** — service worker. Handles `jump-aem-live` (Alt+Shift+J: AEM ↔ site, like the old bookmarklet; on failure shows a red "!" badge with the reason as tooltip) and the `open-switcher-global` command (system-wide shortcut). Falls back to opening `popup.html` as a standalone window when `chrome.action.openPopup()` is unavailable, passing `tabUrl`/`tabId`/`windowId` as query params. `popup.js` reads these params on init via `_paramTabUrl` etc. to target the correct tab and window.
 
 **`popup.test.js`** (repo root) — Jest tests for the pure functions exported from `popup.js`: `detectLocale`, `switchUrl`, `isStressless`, `LOCALES`, `LOCALE_MAP`, `buildPlaces` and the other popup helpers. Mocks the `chrome` global before requiring the module.
 

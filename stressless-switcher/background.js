@@ -18,8 +18,8 @@ chrome.commands.onCommand.addListener(async (command) => {
     await chrome.windows.create({
       url: chrome.runtime.getURL("popup.html") + (qs ? "?" + qs : ""),
       type: "popup",
-      width: 340,
-      height: 580,
+      width: 380,
+      height: 640,
     });
   }
 });
@@ -28,6 +28,7 @@ chrome.commands.onCommand.addListener(async (command) => {
 // If it can't, show "!" on the toolbar icon with the reason as its tooltip for a few seconds.
 async function jumpAemLive() {
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  if (!tab) return;
   const ctx = Sites.getPageContext(tab?.url || "");
   const action = ctx && ctx.actions.find(a => a.id === "open-live" || a.id === "open-aem");
   if (action && action.url) {
@@ -36,11 +37,11 @@ async function jumpAemLive() {
     return;
   }
   const reason = action?.error || "This isn't a page the switcher knows about in AEM or on a brand site.";
-  await chrome.action.setBadgeBackgroundColor({ color: "#e06c75", tabId: tab?.id });
-  await chrome.action.setBadgeText({ text: "!", tabId: tab?.id });
-  await chrome.action.setTitle({ title: reason, tabId: tab?.id });
+  await chrome.action.setBadgeBackgroundColor({ color: "#e06c75", tabId: tab.id });
+  await chrome.action.setBadgeText({ text: "!", tabId: tab.id });
+  await chrome.action.setTitle({ title: reason, tabId: tab.id });
   setTimeout(() => {
-    chrome.action.setBadgeText({ text: "", tabId: tab?.id });
-    chrome.action.setTitle({ title: "", tabId: tab?.id });
+    chrome.action.setBadgeText({ text: "", tabId: tab.id });
+    chrome.action.setTitle({ title: "", tabId: tab.id });
   }, 5000);
 }

@@ -9,103 +9,33 @@ This extension started as a Stressless locale switcher, but it should eventually
 What that means for new work:
 - Don't hard-code anything to one brand. Keep per-brand details (domains, AEM content paths, live domains, locale lists) in one place, as data, so adding a brand means adding an entry rather than new code.
 - Features such as locale switching and AEM preview → live page should work the same way across brands.
-- The extension's name, description and UI text will eventually need to move from "Stressless" to something Ekornes-wide.
+- Done (Dec 2026): the extension is now "Site Switcher". The source folder is still `stressless-switcher/`.
 
 ---
 
-## Jump between AEM and the live site (IMG first)
+## AEM, test site and market navigation (IMG first)
 
-**Status:** built for IMG and tested by Charlie (Dec 2026). Stressless and other brands follow when their AEM sites start (Stressless: later in 2027).
+**Status:** built and in use for IMG (Dec 2026): AEM ↔ test site jump (`Alt+Shift+J` and the popup's "Open this page on" buttons), editor ↔ preview, language master ↔ live copies, and market switching on the site and in AEM. Stressless has live-site market switching only. Brand data and URL logic are in `stressless-switcher/sites.js`. Stressless AEM work starts later in 2027 (its site moves to AEM in July 2027).
 
-Jump between an IMG page in AEM and the same page on the live site, in both directions.
+Settled: errors from the keyboard shortcut show as a red "!" badge with the reason as its tooltip; the extension is renamed "Site Switcher"; IMG `global` is treated as a market (as the bookmarklet did); one English language master per brand covers every English market.
 
-### What it does
+### Still open
 
-- In the AEM editor → open the live page in a **new tab** (so AEM stays open).
-- On an AEM preview page → load the live page in the **same tab**.
-- On the live site → open that page in the AEM Universal Editor in a **new tab**.
+- **Homepages:** a test-site homepage such as `/en-gb/` maps to `/content/imgcomfort/en-gb.html` in AEM. Check that's where AEM keeps it.
+- **Market format in AEM paths:** the code only handles one segment (`en-gb` / `en_gb`). Confirm AEM never uses two (`/gb/en/`).
+- **IMG `int` market:** the Confluence reference lists `int` as a live copy of the IMG English master and says `/content/imgcomfort/global/` is shared config, not a market. The switcher has `global` but not `int`.
+- **Production domains:** IMG goes live in January 2027. Add its live site to `BRANDS` in `sites.js` then; decide whether the test site stays as a second site.
+- **Other brands' master folder names** (e.g. Stressless `en-global` vs `en`) aren't confirmed in AEM yet.
+- **Right-click menu entry** (optional, needs the `contextMenus` permission): not built.
+- Redirects and vanity URLs on the site won't map to a real AEM page; the "couldn't work out" message is fine for now.
 
-### Examples
+### Reference: the original bookmarklet
 
-- AEM editor (Universal Editor — the page path sits after the `#`):
-  `https://author-p221173-e2331669.adobeaemcloud.com/ui#/@ekornes/aem/universal-editor/canvas/author-p221173-e2331669.adobeaemcloud.com/content/imgcomfort/en-gb/img-home/services/find-a-store.html`
-- AEM preview:
-  `https://author-p221173-e2331669.adobeaemcloud.com/content/imgcomfort/en-gb/img-home/services/find-a-store.html`
-- Live:
-  `https://www-test.imgcomfort.com/en-gb/img-home/services/find-a-store`
-
-### Settings (keep these in one place, they'll change)
-
-- Live domain: `https://www-test.imgcomfort.com` (will move to production later)
-- Author host: `author-p221173-e2331669.adobeaemcloud.com`
-- Editor prefix: `https://<author host>/ui#/@ekornes/aem/universal-editor/canvas/<author host>/content/imgcomfort`
-- Allowed markets: `global, en-us, en-gb, de-de, en-nz, en-ca, fr-ca, en-au, en-se, en-no, en-dk, ja-jp, th-th`
-
-Store these as one per-brand settings entry (IMG now; Stressless and the other Ekornes brands later — see "Long-term direction" above), so adding a brand is data, not code.
-
-### AEM → live
-
-1. Search the full URL (including the hash, URL-decoded) for `/content/imgcomfort/` and take the path from there. This covers the Universal Editor, the older `/editor.html/` view, and preview pages.
-2. Drop any query string or hash, and the `.html` extension.
-3. The first segment is the market (e.g. `en-gb`, `global`). Lower-case it and turn `_` into `-`. It must be in the allowed list.
-4. Live URL = live domain + `/` + the path.
-5. New tab if the URL contains `/ui#` or `/editor.html/`, otherwise same tab.
-
-### Live → AEM
-
-1. Only on the live domain.
-2. Take the pathname, dropping any query string, hash and trailing slash.
-3. The first segment must be an allowed market.
-4. Editor URL = editor prefix + path + `.html`, opened in a new tab.
-
-### Edge cases
-
-- `/content/imgcomfort/language-masters/...` → don't redirect. Show: "Language master pages aren't on the live site. Open the market version of the page instead (e.g. UK or US)."
-- Market not recognised → don't redirect. Show: "Couldn't work out the market from this page's address."
-- Not an IMG page in AEM or on the live site → do nothing, or disable the action if that fits the extension better.
-- **Not tested yet:** live homepages (just `/en-gb/`). Not sure whether AEM stores those as `/content/imgcomfort/en-gb.html` or somewhere else — check before building.
-- Redirects or vanity URLs on the live site won't map to a real AEM page. The "couldn't work out" message is fine for now.
-
-### Code requirements
-
-- Keep the two conversions as small, separate, pure functions next to each other (e.g. `aemToLive(url, settings)` and `liveToAem(url, settings)`), returning a result such as `{ url, newTab }` or `{ error }` rather than navigating or alerting themselves.
-- Converting there and back should give the original URL. Add Jest tests for this, alongside the existing ones in `popup.test.js`. Note the round trip is exact for **live → editor → live** and **editor → live → editor**. Starting from a *preview* URL, the round trip comes back as the *editor* URL, since live → AEM always opens the editor.
-- The functions will be needed by both `popup.js` and `background.js` (if there's a keyboard shortcut or right-click menu), so they should probably live in their own shared file. The service worker can load it with `importScripts`, the popup with a `<script>` tag, and Jest with `require`.
-
-### Suggested placement (to confirm before building)
-
-The extension today is a toolbar popup (opened with Alt+Shift+L) plus a background service worker that handles a system-wide shortcut. Suggested mix:
-
-1. **Keyboard shortcut** (main way in): a new entry in `manifest.json` → `commands`, handled in `background.js`. It acts straight away with no popup, like the bookmarklet. Users can change the key at `edge://extensions/shortcuts`.
-2. **Button in the popup:** "Open live page" / "Open in AEM", shown only when the current tab is an IMG AEM or live page. The popup is also the natural place to show the error messages.
-3. **Right-click menu entry (optional):** limited to the author host and live domain, so it only appears where it works. Needs the `contextMenus` permission.
-
-`activeTab` (already granted) should give access to the tab's URL when the shortcut, popup or menu is used, so extra host permissions may not be needed — check this.
-
-### Still to plan / open questions
-
-- **Homepages:** what path does AEM use for `/en-gb/` (see edge cases)?
-- **Market format in AEM paths:** the first draft of this plan allowed for two-segment markets (`/gb/en/` or `/en/gb/`). The new bookmarklet only handles one segment (`en-gb` / `en_gb`). Confirm that AEM always uses one segment, then drop the two-segment case.
-- **Messages from the keyboard shortcut:** with no popup open, where should the error messages appear (a browser notification, a badge on the toolbar icon, or open the popup and show them there)?
-- **Moving from test to production:** while the live domain changes, should live → AEM recognise both `www-test.imgcomfort.com` and the production domain for a while?
-- **Locale switching on IMG:** the IMG live site has market segments in its URLs like Stressless does, so the existing locale switcher could work there too, with IMG's market list. That fits the Ekornes-wide direction.
-- **Extension name:** the manifest still calls it "Stressless Locale Switcher". Rename it when the scope widens (this also affects the Edge Add-ons listing).
-
-### Later, not now
-
-- Same for Stressless pages (`/content/stressless/...`) with its own live domain, then the other Ekornes brands.
-
-### Reference: working bookmarklet
-
-This all works today as a bookmarklet, so use it as the reference logic:
+The logic the extension replaced. Kept for reference:
 
 ```javascript
 javascript:(()=>{const LIVE='https://www-test.imgcomfort.com';const AUTHOR='author-p221173-e2331669.adobeaemcloud.com';const ED='https://'+AUTHOR+'/ui#/@ekornes/aem/universal-editor/canvas/'+AUTHOR+'/content/imgcomfort';const OK=['global','en-us','en-gb','de-de','en-nz','en-ca','fr-ca','en-au','en-se','en-no','en-dk','ja-jp','th-th'];const bad=()=>alert('Couldn\'t work out the market from this page\'s address.');const u=decodeURIComponent(location.href);if(u.startsWith(LIVE+'/')){const s=location.pathname.split('/').filter(Boolean);if(!OK.includes((s[0]||'').toLowerCase())){bad();return;}window.open(ED+'/'+s.join('/')+'.html','_blank');return;}const i=u.indexOf('/content/imgcomfort/');if(i<0){alert('This isn\'t an IMG page in AEM or on the live site.');return;}const s=u.slice(i+20).split(/[?#]/)[0].replace(/\.html$/,'').split('/').filter(Boolean);if(s[0]==='language-masters'){alert('Language master pages aren\'t on the live site. Open the market version of the page instead (e.g. UK or US).');return;}const loc=(s[0]||'').toLowerCase().replace('_','-');if(!OK.includes(loc)){bad();return;}const url=LIVE+'/'+[loc,...s.slice(1)].join('/');if(/\/ui#|\/editor\.html\//.test(u))window.open(url,'_blank');else location.href=url;})();
 ```
-
-### How to pick this up
-
-Start a new session and say: "Do the AEM ↔ live task in TODO.md." Remove this section from the file when it's done.
 
 ---
 
