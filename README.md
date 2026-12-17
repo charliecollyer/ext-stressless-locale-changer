@@ -15,10 +15,10 @@ Works today on **IMG** (test site `www-test.imgcomfort.com` and AEM) and **Stres
 
 The extension isn't in the Edge store, so it's installed from a folder. It takes two minutes.
 
-1. **Get the folder.** Ask Charlie for the `stressless-switcher` folder (or download this repository as a ZIP and unzip it). Put it somewhere permanent, such as `Documents\Site Switcher`, because Edge loads it from there every time.
+1. **Get the folder.** Ask Charlie for the `site-switcher` folder (or download this repository as a ZIP and unzip it). Put it somewhere permanent, such as `Documents\Site Switcher`, because Edge loads it from there every time.
 2. **Open extensions.** Type `edge://extensions` in the address bar and press Enter.
 3. **Turn on Developer mode.** Use the toggle in the left-hand menu (or at the bottom left).
-4. **Load it.** Click **Load unpacked** and choose the `stressless-switcher` folder (the one containing `manifest.json`).
+4. **Load it.** Click **Load unpacked** and choose the `site-switcher` folder (the one containing `manifest.json`).
 5. **Pin it.** Click the puzzle-piece icon in the toolbar and click the eye/pin icon next to **Site Switcher**, so the blue globe icon stays in your toolbar.
 
 Edge may show a "Turn off extensions in developer mode" warning when it starts. Click away from it; the extension keeps working.
@@ -46,6 +46,4 @@ Replace the folder's contents with the new version (or `git pull` if you use Git
 
 ## For developers
 
-See [CLAUDE.md](CLAUDE.md) for how the code is organised. Run the tests with `npm install` then `npm test`. The icon's source is `stressless-switcher/icons/icon.svg`.
-
-Publishing to the Edge Add-ons store is set up ([docs/PUBLISHING.md](docs/PUBLISHING.md)) but not in use: it needs a Partner Center business account.
+See [CLAUDE.md](CLAUDE.md) for how the code is organised. Run the tests with `npm install` then `npm test`. The icon's source is `site-switcher/icons/icon.svg`.

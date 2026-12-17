@@ -1,4 +1,4 @@
-const S = require('./stressless-switcher/sites');
+const S = require('./site-switcher/sites');
 
 const HOST = 'author-p221173-e2331669.adobeaemcloud.com';
 const EDITOR = `https://${HOST}/ui#/@ekornes/aem/universal-editor/canvas/${HOST}/content/imgcomfort/en-gb/img-home/services/find-a-store.html`;
